@@ -11,7 +11,7 @@ Now $GOPATH is not required, this is only for simplicity.
 Edit ~/.bashrc  
 For AWSCloud9 VM, paths need to inside $HOME/environment so IDE and code formatter works:
 ```
-export GOPATH=$HOME/environment/go
+export GOPATH=$HOME/go
 export PATH=$PATH:$GOPATH/bin
 alias cdk="cd $GOPATH/src/github.com/kardiachain/go-kardiamain"
 ```
@@ -22,6 +22,10 @@ export PATH=$PATH:$GOPATH/bin
 alias cdk="cd $GOPATH/src/github.com/kardiachain/go-kardiamain"
 ```
 Reload terminal or run `source $HOME/.bashrc` to set new env vars.
+
+Creates directories   
+`mkdir -p $GOPATH/src`  
+`mkdir -p $GOPATH/bin`  
 
 ## Downloads & runs go-kardia cmd process
 ```
