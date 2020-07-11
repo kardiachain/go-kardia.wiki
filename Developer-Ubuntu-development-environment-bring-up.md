@@ -8,7 +8,8 @@ Setup $GOPATH
 For older testnet code using Golang 1.11 without Go Modules, all codebase needs to be inside $GOPATH.
 Now $GOPATH is not required, this is only for simplicity.
 
-For AWSCloud9 VM, need to setup path inside $HOME/environment so IDE and code formatter works:
+Edit ~/.bashrc  
+For AWSCloud9 VM, paths need to inside $HOME/environment so IDE and code formatter works:
 ```
 export GOPATH=$HOME/environment/go
 export PATH=$PATH:$GOPATH/bin
