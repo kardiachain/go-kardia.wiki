@@ -23,7 +23,7 @@ alias cdk="cd $GOPATH/src/github.com/kardiachain/go-kardiamain"
 ```
 Reload terminal or run `source $HOME/.bashrc` to set new env vars.
 
-Creates directories   
+Create directories   
 `mkdir -p $GOPATH/src`  
 `mkdir -p $GOPATH/bin`  
 
