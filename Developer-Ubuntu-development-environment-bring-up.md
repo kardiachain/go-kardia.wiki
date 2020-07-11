@@ -4,7 +4,7 @@ Installs or upgrades Golang to at least 1.13
 `sudo apt-get install golang-go`  
 Check 'go version'
 
-Installs C library zeromq / libzmq
+Installs C library zeromq / libzmq   
 `sudo apt-get install libzmq3-dev`
 
 
