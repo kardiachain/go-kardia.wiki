@@ -4,6 +4,10 @@ Installs or upgrades Golang to at least 1.13
 `sudo apt-get install golang-go`  
 Check 'go version'
 
+Installs C library zeromq / libzmq
+`sudo apt-get install libzmq3-dev`
+
+
 Setup $GOPATH
 For older testnet code using Golang 1.11 without Go Modules, all codebase needs to be inside $GOPATH.
 Now $GOPATH is not required, this is only for simplicity.
