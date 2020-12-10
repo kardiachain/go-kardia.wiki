@@ -40,12 +40,15 @@ The examples also do not include the URL/IP & port combination which must be the
 
 ## JSON-RPC methods
 
-* [node_peersCount](#node_peersCount)
+* [node_nodeInfo](#node_nodeInfo)
 * [node_peers](#node_peers)
-* [node_nodeName](#node_nodeName)
+* [node_datadir](#node_datadir)
 * [kai_blockNumber](#kai_blockNumber)
 * [kai_getBlockByHash](#kai_getBlockByHash)
 * [kai_getBlockByNumber](#kai_getBlockByNumber)
+* [kai_getBlockHeaderByNumber](#kai_getBlockHeaderByNumber)
+* [kai_getBlockHeaderByHash](#kai_getBlockHeaderByHash)
+* [kai_kardiaCall](#kai_kardiaCall)
 * [kai_validator](#kai_validator)
 * [kai_validators](#kai_validators)
 * [tx_sendRawTransaction](#tx_sendRawTransaction)
@@ -54,33 +57,57 @@ The examples also do not include the URL/IP & port combination which must be the
 * [tx_getTransactionReceipt](#tx_getTransactionReceipt)
 * [account_balance](#account_balance)
 * [account_nonce](#account_nonce)
-
+* [account_getCode](#account_getCode)
+* [account_getStorageAt](#account_getStorageAt)
 
 ## JSON RPC API Reference
 
 ***
 
-#### node_peersCount
+#### node_nodeInfo
 
-Returns number of peers currently connected to the client.
+Returns information of current node which provide JSON-RPC endpoint.
 
 ##### Parameters
 none
 
 ##### Returns
 
-`QUANTITY` - integer of the number of connected peers.
+`Object` - information of current node.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"net_peerCount","params":[],"id":74}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "node_nodeInfo",
+    "params": [],
+    "id": 1
+}'
 
 // Result
 {
-  "id":74,
-  "jsonrpc": "2.0",
-  "result": "2" // 2 peers
+    "jsonrpc":"2.0",
+    "id":1,
+    "result": {
+        "protocol_version":{
+            "p2p":1,
+            "block":1,
+            "app":1
+        },
+        "id":"fbd5e2afb7c0a7862b06964e29e676bf02183256",
+        "listen_addr":"tcp://0.0.0.0:3000",
+        "network":"",
+        "version":"1.0.0",
+        "channels":"20212223383000",
+        "moniker":"KAI-Validator-1",
+        "other":{
+            "tx_index":"on",
+            "rpc_address":""
+        }
+    }
 }
 ```
 
@@ -88,7 +115,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"net_peerCount","params":[],"id":
 
 #### node_peers
 
-Returns returns a list of peers.
+Returns a list of peers which current node connects to.
 
 ##### Parameters
 
@@ -96,29 +123,140 @@ none
 
 ##### Returns
 
-`Object` - The map of all peers to their remote addresses.
+`Object` - list of peers which current node connects to.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"node_peers","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "node_peers",
+    "params": [],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": {
-    "node1": "127.0.0.1:3000",
-    "node2": "127.0.0.1:3001"
-  }
+    "jsonrpc":"2.0",
+    "id":1,
+    "result":[
+        {
+            "node_info":{
+                "protocol_version":{
+                    "p2p":1,
+                    "block":1,
+                    "app":1
+                },
+                "id":"c60de907fd861b0f9936b74bff9d1c7f693da099",
+                "listen_addr":"tcp://0.0.0.0:3000",
+                "network":"",
+                "version":"1.0.0",
+                "channels":"20212223383000",
+                "moniker":"KAI-Validator-3",
+                "other":{
+                    "tx_index":"on",
+                    "rpc_address":""
+                }
+            },
+            "is_outbound":true,
+            "connection_status":{
+                "Duration":863087178122147,
+                "SendMonitor":{
+                    "Start":"2020-11-30T10:04:05.3Z",
+                    "Bytes":1994547550,
+                    "Samples":1135242,
+                    "InstRate":961,
+                    "CurRate":4797,
+                    "AvgRate":2311,
+                    "PeakRate":293070,
+                    "BytesRem":0,
+                    "Duration":863087180000000,
+                    "Idle":640000000,
+                    "TimeRem":0,
+                    "Progress":0,
+                    "Active":true
+                },
+                "RecvMonitor":{
+                    "Start":"2020-11-30T10:04:05.3Z",
+                    "Bytes":0,
+                    "Samples":1045790,
+                    "InstRate":0,
+                    "CurRate":0,
+                    "AvgRate":0,
+                    "PeakRate":0,
+                    "BytesRem":0,
+                    "Duration":863087180000000,
+                    "Idle":863087180000000,
+                    "TimeRem":0,
+                    "Progress":0,
+                    "Active":true
+                },
+                "Channels":[
+                    {
+                        "ID":0,
+                        "SendQueueCapacity":10,
+                        "SendQueueSize":0,
+                        "Priority":1,
+                        "RecentlySent":0
+                    },
+                    {
+                        "ID":32,
+                        "SendQueueCapacity":100,
+                        "SendQueueSize":0,
+                        "Priority":5,
+                        "RecentlySent":2235
+                    },
+                    {
+                        "ID":33,
+                        "SendQueueCapacity":100,
+                        "SendQueueSize":0,
+                        "Priority":10,
+                        "RecentlySent":6047
+                    },
+                    {
+                        "ID":34,
+                        "SendQueueCapacity":100,
+                        "SendQueueSize":0,
+                        "Priority":5,
+                        "RecentlySent":16103
+                    },
+                    {
+                        "ID":35,
+                        "SendQueueCapacity":2,
+                        "SendQueueSize":0,
+                        "Priority":1,
+                        "RecentlySent":0
+                    },
+                    {
+                        "ID":48,
+                        "SendQueueCapacity":1,
+                        "SendQueueSize":0,
+                        "Priority":5,
+                        "RecentlySent":0
+                    },
+                    {
+                        "ID":56,
+                        "SendQueueCapacity":1,
+                        "SendQueueSize":0,
+                        "Priority":5,
+                        "RecentlySent":0
+                    }
+                ]
+            },
+            "remote_ip":"13.212.86.71"
+        },
+        ...
+    ]
 }
 ```
 
 ***
 
-#### node_nodeName
+#### node_datadir
 
-Returns the name of current node
+Returns the data directory of current node.
 
 ##### Parameters
 
@@ -126,18 +264,25 @@ none
 
 ##### Returns
 
-`String` - the name of the current node
+`String` - data directory of current node.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"node_nodeName","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "node_datadir",
+    "params": [],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": "node1"
+    "jsonrpc":"2.0",
+    "id":1,
+    "result":"/home/.kardia"
 }
 ```
 
@@ -145,11 +290,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"node_nodeName","params":[],"id":
 
 #### kai_blockNumber
 
-Returns the number of most recent block.
+Returns the number of the most recent block.
 
 ##### Parameters
-
-1. `DATA` - the data to convert into a SHA3 hash
 
 none
 
@@ -160,13 +303,20 @@ none
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"kai_blockNumber","params":[],"id":83}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_blockNumber",
+    "params": [],
+    "id": 1
+}'
 
 // Result
 {
-  "id":83,
-  "jsonrpc":"2.0",
-  "result": 1207 // block 1207
+    "jsonrpc":"2.0",
+    "id":1,
+    "result":20500
 }
 ```
 
@@ -174,7 +324,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"kai_blockNumber","params":[],"id
 
 #### kai_getBlockByHash
 
-Returns information about a block by hash.
+Returns information of a block by hash.
 
 ##### Parameters
 
@@ -189,33 +339,67 @@ params: [
 
 `Object` - A block object, or `null` when no block was found:
 
-  - `hash`: `DATA`, 32 Bytes - hash of the block. `null` when its pending block.
-  - `height`: `QUANTITY` - the block height. `null` when its pending block.
-  - `lastBlock`: `DATA` - the last block ID. `null` when its pending block.
-  - `commitHash`: `DATA` - hash of last commit. `null` when its pending block.
-  - `time`: `QUANTITY` - the unix timestamp for when the block was collated.
-  - `numTxs`: `QUANTITY` - the number of transactions in the block.
-  - `gasLimit`: `QUANTITY` - the maximum gas allowed in this block.
-  - `gasUsed`: `QUANTITY` - the total used gas by all transactions in this block.
-  - `validator`: `DATA` - the block number. `null` when its pending block.
-  - `txHash`: `DATA`, 32 Bytes - hash of the transaction.
-  - `root`: `DATA`, 32 Bytes - the root of the transaction trie of the block.
-  - `receiptHash`: `DATA`, 32 Bytes - the receipt hash. `null` when its pending block.
-  - `bloom`: `QUANTITY`, 256 Bytes - the bloom filter for the logs of the block. `null` when its pending block.
-  - `validatorsHash`:  `DATA`, 32 Bytes - the validator hash. `null` when its pending block.
-  - `consensusHash`: `DATA`, 32 Bytes - hash of the block consensus. `null` when its pending block.
-  - `txs`: `Array` - Array of transaction objects, or 32 Bytes transaction hashes depending on the last given parameter.
+- `hash`: `DATA`, 32 Bytes - hash of the block. `null` when its pending block.
+- `height`: `QUANTITY` - the block height. `null` when its pending block.
+- `lastBlock`: `DATA` - the last block ID. `null` when its pending block.
+- `commitHash`: `DATA` - hash of last commit. `null` when its pending block.
+- `time`: `QUANTITY` - the unix timestamp for when the block was collated.
+- `numTxs`: `QUANTITY` - the number of transactions in the block.
+- `gasLimit`: `QUANTITY` - the maximum gas allowed in this block.
+- `gasUsed`: `QUANTITY` - the total used gas by all transactions in this block.
+- `rewards`: `QUANTITY` - the reward for chosen proposer for finalizing this block.
+- `proposerAddress`: `DATA`, 20 Bytes - address of the chosen proposer who finalizing this block.
+- `dataHash`: `DATA`, 32 Bytes - hash of block data.
+- `receiptsRoot`: `DATA`, 32 Bytes - hash of the transactions.
+- `logsBloom`: `DATA`, 256 Bytes - the bloom filter for the logs of the block. `null` when its pending block.
+- `validatorsHash`:  `DATA`, 32 Bytes - hash of current validators set.
+- `nextValidatorHash`:  `DATA`, 32 Bytes - hash of next validators set.
+- `consensusHash`: `DATA`, 32 Bytes - hash of the block consensus.
+- `appHash`: `DATA`, 32 Bytes - hash of current state.
+- `evidenceHash`: `DATA`, 32 Bytes - hash evidences list.
+- `txs`: `Array` - Array of transaction objects in this block.
+- `receipts`: `Array` - Array of receipt objects in this block.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"kai_getBlockByHash","params":['0xe376ec64341771606e5546b4ca35a1a6b75ee3d5145a99d05071826d1527331'],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_getBlockByHash",
+    "params": [
+        "0xd2f1676793dd04d21d8839db810b074376c2f492e0b97ab03135288403016ae5"
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": {Block Object}
+    "jsonrpc":"2.0",
+    "id":1,
+    "result":{
+        "hash":"0xd2f1676793dd04d21d8839db810b074376c2f492e0b97ab03135288403016ae5",
+        "height":468106,
+        "lastBlock":"0xf93ed1ef25e65dffe69b38713b65c78fde393aa7eb4d49d12e7bcf92c4a4bc1f",
+        "commitHash":"0x798f0312a9db18c52f9a7961cd5cf8b2ecca1fdf8176f8f93b08bf243d3a5041",
+        "time":"2020-12-10T10:12:55.594643535Z",
+        "numTxs":0,
+        "gasLimit":150000000,
+        "gasUsed":0,
+        "rewards":"15021079522649060320",
+        "proposerAddress":"0x2923391187B3cc2c0453501D2c6b793982DB66A3",
+        "dataHash":"0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receiptsRoot":"",
+        "logsBloom":"",
+        "validatorHash":"0xa0d049f496064b5c57fb7d49f7bcca1d4718a549b42b840b3a9baf533636cb0f",
+        "nextValidatorHash":"0xa0d049f496064b5c57fb7d49f7bcca1d4718a549b42b840b3a9baf533636cb0f",
+        "consensusHash":"0x0000000000000000000000000000000000000000000000000000000000000000",
+        "appHash":"0x2ff200f591e893f288414abae2c7b1322b686de8b76f6d30e02bac10696ac449",
+        "evidenceHash":"0x0000000000000000000000000000000000000000000000000000000000000000",
+        "txs":[],
+        "receipts":[]
+    }
 }
 ```
 
@@ -223,16 +407,14 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"kai_getBlockByHash","params":['0
 
 #### kai_getBlockByNumber
 
-Returns block by block number.
+Returns information about a block by block number.
 
 ##### Parameters
-
-
 1. `QUANTITY|TAG` - integer of a block number, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
 
 ```js
 params: [
-   '436' // block number 436
+    468106 // block number 436
 ]
 ```
 
@@ -243,13 +425,146 @@ See [kai_getBlockByHash](#kai_getblockbyhash)
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"kai_getBlockByNumber","params":['436'],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_getBlockByNumber",
+    "params": [
+        468106
+    ],
+    "id": 1
+}'
+```
+Result see [kai_getBlockByHash](#kai_getBlockByHash)
+
+***
+
+#### kai_getBlockHeaderByNumber
+
+Returns header fields of a block by block number.
+
+##### Parameters
+1. `QUANTITY|TAG` - integer of a block number, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
+
+```js
+params: [
+    468106 // block number 436
+]
+```
+
+##### Returns
+
+See [kai_getBlockByHash](#kai_getblockbyhash)
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_getBlockHeaderByNumber",
+    "params": [
+        468106
+    ],
+    "id": 1
+}'
+```
+Result see [kai_getBlockByHash](#kai_getBlockByHash)
+
+***
+
+#### kai_getBlockHeaderByHash
+
+Returns header fields of a block by block hash.
+
+##### Parameters
+1. `DATA`, 32 Bytes - Hash of a block.
+
+```js
+params: [
+    "0xe376ec64341771606e5546b4ca35a1a6b75ee3d5145a99d05071826d1527331"
+]
+```
+
+##### Returns
+
+See [kai_getBlockByHash](#kai_getblockbyhash)
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_getBlockHeaderByHash",
+    "params": [
+        "0xe376ec64341771606e5546b4ca35a1a6b75ee3d5145a99d05071826d1527331"
+    ],
+    "id": 1
+}'
+```
+Result see [kai_getBlockByHash](#kai_getBlockByHash)
+
+***
+
+#### kai_kardiaCall
+
+Make a static call (not creating a transaction) for interacting with blockchain.
+
+##### Parameters
+1. `Object` - Needed parameters to make a call.
+
+```js
+"params": [
+    {
+        "data": "0x1904bb2e000000000000000000000000FBD5e2aFB7C0a7862b06964e29E676bf02183256",
+        "from": "0x",
+        "gas": 900000,
+        "gasPrice": 1,
+        "to": "0x0000000000000000000000000000000000001337",
+        "value": 0
+    },
+    "latest"
+],
+```
+
+##### Returns
+
+`DATA` - the call result.
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_kardiaCall",
+    "params": [
+        {
+            "data": "0x1904bb2e000000000000000000000000FBD5e2aFB7C0a7862b06964e29E676bf02183256",
+            "from": "0x",
+            "gas": 900000,
+            "gasPrice": 1,
+            "to": "0x0000000000000000000000000000000000001337",
+            "value": 0
+        },
+        "latest"
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": {Block Object}
+    "jsonrpc": "2.0",
+    "id": 1,
+    "error": {
+        "code": -32000,
+        "message": "execution reverted"
+    }
 }
 ```
 
@@ -257,28 +572,82 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"kai_getBlockByNumber","params":[
 
 #### kai_validator
 
-Returns node's validator, nil if current node is not a validator
+Returns validator info by their address.
 
 ##### Parameters
-
-none
+1. `DATA`, 20 bytes - address of a validator.
+2. `Boolean` - `true` will return a detailed list of delegators who delegate to this validator, otherwise `false`.
+```js
+params: [
+    "0xfbd5e2afb7c0a7862b06964e29e676bf02183256",
+    true
+]
+```
 
 ##### Returns
 
-`Object` - The validator with address and voting power. Nil if current node is not a validator
+`Object` - The details information of validator. `null` if address is not a validator.
+- `name`: `DATA` - name of this validator.
+- `address`: `DATA`, 20 bytes - address of this validator.
+- `stakedAmount`: `DATA` - total staked amount (in HYDRO) of this validator and all of his delegators.
+- `commissionRate`: `DATA` - commission rate of this validator, multiplied by 10**18.
+- `totalDelegators`: `QUANTITY` - number of delegators who delegated to this validator.
+- `maxRate`: `DATA` - max commission rate of this validator, multiplied by 10**18.
+- `maxChangeRate`: `DATA` - max commission rate of this validator per one time change, multiplied by 10**18.
+- `jailed`: `Boolean` - is `true` if  this validator is jailed, otherwise is `false`.
+- `minSelfDelegation`: `DATA` - minimum stake amount (in HYDRO) that a validator is required to register.
+- `delegationShares`: `DATA` - total shares of delegators.
+- `accumulatedCommission`: `DATA` - current accumulated commission (in HYDRO) for delegators.
+- `ubdEntryCount`: `DATA` - information of an unbonding entry.
+- `updateTime`: `DATA` - latest updated time.
+- `status`: `QUANTITY` - current status of this validator, included `Unbonding`, `Unbonded`, `Bonded`.
+- `unbondingTime`: `DATA` - minimum waiting time required to withdraw unbonding amount.
+- `unbondingHeight`: `DATA` - minimum block height required to withdraw unbonding amount.
+- `delegators`: `Array` - list of delegators' information.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"kai_validator","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_validator",
+    "params": [
+        "0xfbd5e2afb7c0a7862b06964e29e676bf02183256",
+        true
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
+  "jsonrpc": "2.0",
+  "id": 1,
   "result": {
-    "address": '0xc94770007dda54cF92009BFF0dE90c06F603a09f',
-    "votingPower": '100'
+    "name": "val1",
+    "address": "0xFBD5e2aFB7C0a7862b06964e29E676bf02183256",
+    "stakedAmount": "15000000000000000000000000",
+    "commissionRate": "100000000000000000",
+    "totalDelegators": 1,
+    "maxRate": "250000000000000000",
+    "maxChangeRate": "50000000000000000",
+    "jailed": false,
+    "minSelfDelegation": "10000000000000000000000000",
+    "delegationShares": "1000000000000000000",
+    "accumulatedCommission": "10469927972264942290634",
+    "ubdEntryCount": "0",
+    "updateTime": "1605524400",
+    "status": 2,
+    "unbondingTime": "0",
+    "unbondingHeight": "0",
+    "delegators": [
+      {
+        "address": "0xFBD5e2aFB7C0a7862b06964e29E676bf02183256",
+        "stakedAmount": "15000000000000000000000000",
+        "reward": "94229351750384475000000"
+      }
+    ]
   }
 }
 ```
@@ -287,26 +656,61 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"kai_validator","params":[],"id":
 
 #### kai_validators
 
-Returns a list of validators
+Returns detailed information of all validators.
 
 ##### Parameters
-
-none
+1. `Boolean` - `true` will return a detailed list of delegators who delegate to this validator, otherwise `false`.
 
 ##### Returns
 
-`Object` - list of validators with their address and voting power
+See [kai_validator](#kai_validator)
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"kai_validators","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_validators",
+    "params": [
+        true
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": [{validators list}]
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+    {
+      "name": "val1",
+      "address": "0xFBD5e2aFB7C0a7862b06964e29E676bf02183256",
+      "stakedAmount": "15000000000000000000000000",
+      "commissionRate": "100000000000000000",
+      "totalDelegators": 1,
+      "maxRate": "250000000000000000",
+      "maxChangeRate": "50000000000000000",
+      "jailed": false,
+      "minSelfDelegation": "10000000000000000000000000",
+      "delegationShares": "1000000000000000000",
+      "accumulatedCommission": "10469927972264942290634",
+      "ubdEntryCount": "0",
+      "updateTime": "1605524400",
+      "status": 2,
+      "unbondingTime": "0",
+      "unbondingHeight": "0",
+      "delegators": [
+        {
+          "address": "0xFBD5e2aFB7C0a7862b06964e29E676bf02183256",
+          "stakedAmount": "15000000000000000000000000",
+          "reward": "94229351750384475000000"
+        }
+      ]
+    },
+    ...
+  ]
 }
 ```
 
@@ -314,31 +718,40 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"kai_validators","params":[],"id"
 
 #### <a name="tx_sendRawTransaction"></a> tx_sendRawTransaction
 
-Creates new message call transaction or a contract creation for signed transactions.
+Creates new message call transaction, or a contract creation for signed transactions.
 
 ##### Parameters
 
 1. `DATA`, The signed transaction data.
 
 ```js
-params: ["0xd46e8dd67c5d32be8d46e8dd67c5d32be8058bb8eb970870f072445675058bb8eb970870f072445675"]
+params: ["0xf8908001832dc6c09400000000000000000000000000000000000013378c01f04ef12cb04cf158000000a45c19a95c000000000000000000000000c1fe56e3f58d3244f606306611a5d10c8333f1f61ba09cf19e5f53a27d1ceeb5fdd9f77fab629f9b233db4f4740ecdd0c06c6d56e72ca043597f65c741779728be8e4a96f0518fee73c24228304fd06f027c42cc33c3df"]
 ```
 
 ##### Returns
 
-`DATA`, 32 Bytes - the transaction hash, or the zero hash if the transaction is not yet available.
+`DATA`, 32 Bytes - the transaction hash, or the zero hash if the transaction is not yet available, or error returned.
 
 Use [kai_getTransactionReceipt](#kai_gettransactionreceipt) to get the contract address, after the transaction was mined, when you created a contract.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"tx_sendRawTransaction","params":[{see above}],"id":1}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "tx_sendRawTransaction",
+    "params": [
+        "0xf8908001832dc6c09400000000000000000000000000000000000013378c01f04ef12cb04cf158000000a45c19a95c000000000000000000000000c1fe56e3f58d3244f606306611a5d10c8333f1f61ba09cf19e5f53a27d1ceeb5fdd9f77fab629f9b233db4f4740ecdd0c06c6d56e72ca043597f65c741779728be8e4a96f0518fee73c24228304fd06f027c42cc33c3df"
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":1,
   "jsonrpc": "2.0",
+  "id": 1,
   "result": "0xe547ec64341771606e55d6b4ca35a1a6b75ee3d5145a99d05921026d1527331"
 }
 ```
@@ -356,18 +769,25 @@ none
 
 ##### Returns
 
-`Array` - The list of all pending transactions
+`Array` - The list of all pending transactions.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"tx_pendingTransactions","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "tx_pendingTransactions",
+    "params": [],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
+  "id":1,
   "jsonrpc":"2.0",
-  "result": [{Transaction list}]
+  "result": [{Pending transactions list}]
 }
 ```
 
@@ -379,28 +799,52 @@ Returns the information about a transaction requested by transaction hash.
 
 ##### Parameters
 
-1. `DATA`, 32 Bytes - hash of a transaction
+1. `DATA`, 32 Bytes - hash of a transaction.
 
 ```js
 params: [
-   "0x88df016429689c079f3b2f6ad39fa052532c56795b733da78a91ebe6a713944b"
+   "0xf5ade9d9d30f5da689443524175b2c4285ad8bd8e93c9b0c1161bb21b314e101"
 ]
 ```
 
 ##### Returns
 
-`Object` - A transaction object, or `null` when no transaction was found:
+`Object` - A transaction object, or `null` when no transaction with this hash was found.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"tx_getTransaction","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "tx_getTransaction",
+    "params": [
+        "0xf5ade9d9d30f5da689443524175b2c4285ad8bd8e93c9b0c1161bb21b314e101"
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": {Transaction Object}
+    "jsonrpc":"2.0",
+    "id":1,
+    "result":{
+        "blockHash":"0x4f37589e67772830773c32f543e9334c3c9cf17c317c297a68739e5f192f855a",
+        "blockNumber":469321,
+        "time":"2020-12-10T11:42:36.106211438Z",
+        "from":"0xE38a833DF97e01838C7fb09Ce1eC1ea27C5FB6e8",
+        "gas":3000000,
+        "gasPrice":1,
+        "hash":"0xf5ade9d9d30f5da689443524175b2c4285ad8bd8e93c9b0c1161bb21b314e101",
+        "input":"0x5c19a95c000000000000000000000000b7cb37d1d77a15a524ee62f8ef4a7fb7747c2e79",
+        "nonce":15,
+        "to":"0x0000000000000000000000000000000000001337",
+        "transactionIndex":0,
+        "value":"100000000000000000000000",
+        "logsBloom":[...],
+        "status":0
+    }
 }
 ```
 
@@ -414,28 +858,65 @@ Returns the receipt of a transaction by transaction hash.
 
 ##### Parameters
 
-1. `DATA`, 32 Bytes - hash of a transaction
+1. `DATA`, 32 Bytes - hash of a transaction.
 
 ```js
 params: [
-   '0xb903239f8543d04b5dc1ba6579132b143087c68db1b2168786408fcbce568238'
+   '0xf5ade9d9d30f5da689443524175b2c4285ad8bd8e93c9b0c1161bb21b314e101'
 ]
 ```
 
 ##### Returns
 
-`Object` - A transaction receipt object, or `null` when no receipt was found:
+`Object` - A transaction receipt object, or `null` when no receipt was found.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"tx_getTransactionReceipt","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "tx_getTransactionReceipt",
+    "params": [
+        "0xf5ade9d9d30f5da689443524175b2c4285ad8bd8e93c9b0c1161bb21b314e101"
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": {Receipt Object}:
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "blockHash": "0x4f37589e67772830773c32f543e9334c3c9cf17c317c297a68739e5f192f855a",
+        "blockHeight": 469321,
+        "transactionHash": "0xf5ade9d9d30f5da689443524175b2c4285ad8bd8e93c9b0c1161bb21b314e101",
+        "transactionIndex": 0,
+        "from": "0xE38a833DF97e01838C7fb09Ce1eC1ea27C5FB6e8",
+        "to": "0x0000000000000000000000000000000000001337",
+        "gasUsed": 308439,
+        "cumulativeGasUsed": 308439,
+        "contractAddress": "0x",
+        "logs": [
+            {
+                "address": "0x0000000000000000000000000000000000001337",
+                "topics": [
+                    "0x510b11bb3f3c799b11307c01ab7db0d335683ef5b2da98f7697de744f465eacc"
+                ],
+                "data": "000000000000000000000000b7cb37d1d77a15a524ee62f8ef4a7fb7747c2e79000000000000000000000000e38a833df97e01838c7fb09ce1ec1ea27c5fb6e800000000000000000000000000000000000000000000152d02c7e14af6800000",
+                "blockHeight": 469321,
+                "transactionHash": "0xf5ade9d9d30f5da689443524175b2c4285ad8bd8e93c9b0c1161bb21b314e101",
+                "transactionIndex": 0,
+                "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "logIndex": 6,
+                "removed": false
+            }
+        ],
+        "logsBloom": [...],
+        "root": "0x",
+        "status": 1
+    }
 }
 ```
 
@@ -452,11 +933,10 @@ Returns the balance of the account of given address.
 3. `QUANTITY` - the block height. (optional)
 
 ```js
-params: [
-  '0xc94770007dda54cF92009BFF0dE90c06F603a09f',
-  '0xe670ec64341771606e55d6b4ca35a1a6b75ee3d5145a99d05921026d1527331'
-  '0x102'
-]
+"params": [
+    "0xf64C35a3d5340B8493cE4CD988B3c1e890B2bD68",
+    "latest"
+],
 
 ```
 **Note:** The node will use the balance at the block retrieved by the hash and/or height. If both are not given, the current block will be used.
@@ -468,13 +948,23 @@ params: [
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"account_balance","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "account_balance",
+    "params": [
+        "0xf64C35a3d5340B8493cE4CD988B3c1e890B2bD68",
+        "latest"
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": "0x0234c8a3397aab58" // 158972490234375000
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "998999999999999999999979000"
 }
 ```
 
@@ -482,7 +972,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"account_balance","params":[],"id
 
 #### account_nonce
 
-Return the address's nonce
+Return the address's nonce.
 
 ##### Parameters
 
@@ -490,24 +980,126 @@ Return the address's nonce
 
 ```js
 params: [
-   '0xc94770007dda54cF92009BFF0dE90c06F603a09f',
+   "0xf64C35a3d5340B8493cE4CD988B3c1e890B2bD68",
 ]
 ```
 
 ##### Returns
 
-`QUANTITY` - Return the address's nonce
+`QUANTITY` - Return the address's nonce.
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"account_nonce","params":[],"id":67}'
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "account_nonce",
+    "params": [
+      "0xf64C35a3d5340B8493cE4CD988B3c1e890B2bD68"
+    ],
+    "id": 1
+}'
 
 // Result
 {
-  "id":67,
-  "jsonrpc":"2.0",
-  "result": 0x15, // 21
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": 3390
+}
+```
+
+***
+
+#### account_getCode
+
+Returns code at a given address.
+
+##### Parameters
+
+1. `DATA`, 20 Bytes - address.
+2. `QUANTITY|TAG` - integer of a block number, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
+
+```js
+params: [
+    "0x0000000000000000000000000000000000001337",
+    "latest"
+]
+```
+
+##### Returns
+
+`DATA` - the code from the given address.
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "account_getCode",
+    "params": [
+        "0x0000000000000000000000000000000000001337",
+        "latest"
+    ],
+    "id": 1
+}'
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "0x6080604052600436106102935760003560e01c80635e5a3cb61161015a578063c4e41b22116100c1578063e0a8ed521161007a578063e0a8ed5214610ccf578063e2d5f71c14610cf9578063f1484c4314610d3b578063f2fde38b14610d50578063f679d30514610d83578063f7ea7a3d14610d9857610293565b8063c4e41b2214610bfc578063c662fe6414610c11578063d0e30db014610c4c578063d50ac65614610c54578063d5a9577114610c87578063e0331c8d14610c9c57610293565b8063a559f70211610113578063a559f70214610a15578063a6f41a4014610a50578063adffefe314610aac578063b7ab4db514610ac1578063b86e321c14610bb4578063be0522e014610be757610293565b80635e5a3cb61461095d5780636ec01b2714610972578063715018a6146109a557806386f7c372146109ba5780638da5cb5b146109cf5780638f29c8aa14610a0057610293565b80633a68ee03116101fe5780634d99dd16116101b75780634d99dd16146108315780635028e2e11461086a5780635128823a146108a557806351cff8d9146108d55780635a3f10ed146109085780635c19a95c1461093757610293565b80633a68ee03146106965780633fba6bd4146106d557806344d96e95146107a157806345c5e147146107b6578063473691a4146107e95780634cef9e6f1461081c57610293565b806318824ab31161025057806318824ab31461036e5780631904bb2e146103985780631e37e810146103fe57806324f3ef461461042857806332bb15ba146105e057806336e22c981461066357610293565b80630bde076d146102985780631249c58b146102af57806312a35e40146102d6578063135973fb146102eb57806315049a5a1461031e57806318160ddd14610359575b600080fd5b3480156102a457600080fd5b506102ad610dc2565b005b3480156102bb57600080fd5b506102c4610dcd565b60408051918252519081900360200190f35b3480156102e257600080fd5b506102c4610e93565b3480156102f757600080fd5b506102ad6004803603602081101561030e57600080fd5b50356001600160a01b0316610e99565b34801561032a57600080fd5b506102c46004803603604081101561034157600080fd5b506001600160a01b0381358116916020013516610f1c565b34801561036557600080fd5b506102c4610fdd565b34801561037a57600080fd5b506102ad6004803603602081101561039157600080fd5b5035610fe3565b3480156103a457600080fd5b506103cb600480360360208110156103bb57600080fd5b50356001600160a01b0316611049565b604080519687526020870195909552921515858501526060850191909152608084015260a0830152519081900360c00190f35b34801561040a57600080fd5b506102ad6004803603602081101561042157600080fd5b5035611199565b34801561043457600080fd5b506102ad6004803603606081101561044b57600080fd5b81019060208101813564010000000081111561046657600080fd5b82018360208201111561047857600080fd5b8035906020019184602083028401116401000000008311171561049a57600080fd5b91908080602002602001604051908101604052809392919081815260200183836020028082843760009201919091525092959493602081019350359150506401000000008111156104ea57600080fd5b8201836020820111156104fc57600080fd5b8035906020019184602083028401116401000000008311171561051e57600080fd5b919080806020026020016040519081016040528093929190818152602001838360200280828437600092019190915250929594936020810193503591505064010000000081111561056e57600080fd5b82018360208201111561058057600080fd5b803590602001918460208302840111640100000000831117156105a257600080fd5b9190808060200260200160405190810160405280939291908181526020018383602002808284376000920191909152509295506111ff945050505050565b3480156105ec57600080fd5b506106136004803603602081101561060357600080fd5b50356001600160a01b0316611270565b60408051602080825283518183015283519192839290830191858101910280838360005b8381101561064f578181015183820152602001610637565b505050509050019250505060405180910390f35b34801561066f57600080fd5b506102c46004803603602081101561068657600080fd5b50356001600160a01b031661132d565b3480156106a257600080fd5b506102ad600480360360608110156106b957600080fd5b506001600160a01b03813516906020810135906040013561139f565b3480156106e157600080fd5b50610708600480360360208110156106f857600080fd5b50356001600160a01b03166113aa565b604051808060200180602001838103835285818151815260200191508051906020019060200280838360005b8381101561074c578181015183820152602001610734565b50505050905001838103825284818151815260200191508051906020019060200280838360005b8381101561078b578181015183820152602001610773565b5050505090500194505050505060405180910390f35b3480156107ad57600080fd5b506102c461152c565b3480156107c257600080fd5b50610708600480360360208110156107d957600080fd5b50356001600160a01b0316611532565b3480156107f557600080fd5b506102c46004803603602081101561080c57600080fd5b50356001600160a01b0316611664565b34801561082857600080fd5b506102c4611695565b34801561083d57600080fd5b506102ad6004803603604081101561085457600080fd5b506001600160a01b03813516906020013561169b565b34801561087657600080fd5b506102c46004803603604081101561088d57600080fd5b506001600160a01b03813581169160200135166116ff565b3480156108b157600080fd5b506102ad600480360360408110156108c857600080fd5b50803590602001356117cd565b3480156108e157600080fd5b506102ad600480360360208110156108f857600080fd5b50356001600160a01b03166117d8565b6102ad6004803603608081101561091e57600080fd5b50803590602081013590604081013590606001356117e5565b6102ad6004803603602081101561094d57600080fd5b50356001600160a01b031661184d565b34801561096957600080fd5b50610708611901565b34801561097e57600080fd5b506102c46004803603602081101561099557600080fd5b50356001600160a01b0316611a2c565b3480156109b157600080fd5b506102ad611a47565b3480156109c657600080fd5b506102c4611af2565b3480156109db57600080fd5b506109e4611c1e565b604080516001600160a01b039092168252519081900360200190f35b348015610a0c57600080fd5b506102c4611c2d565b348015610a2157600080fd5b5061070860048036036040811015610a3857600080fd5b506001600160a01b0381358116916020013516611c4b565b348015610a5c57600080fd5b506102ad6004803603610120811015610a7457600080fd5b5080359060208101359060408101359060608101359060808101359060a08101359060c08101359060e0810135906101000135611dab565b348015610ab857600080fd5b506102c4611e83565b348015610acd57600080fd5b50610ad6611e9c565b60405180806020018060200180602001848103845287818151815260200191508051906020019060200280838360005b83811015610b1e578181015183820152602001610b06565b50505050905001848103835286818151815260200191508051906020019060200280838360005b83811015610b5d578181015183820152602001610b45565b50505050905001848103825285818151815260200191508051906020019060200280838360005b83811015610b9c578181015183820152602001610b84565b50505050905001965050505050505060405180910390f35b348015610bc057600080fd5b506102ad60048036036020811015610bd757600080fd5b50356001600160a01b0316612021565b348015610bf357600080fd5b506102c46120a4565b348015610c0857600080fd5b506102c46120aa565b348015610c1d57600080fd5b506102c460048036036040811015610c3457600080fd5b506001600160a01b03813581169160200135166120b0565b6102ad610dcb565b348015610c6057600080fd5b5061061360048036036020811015610c7757600080fd5b50356001600160a01b03166122a2565b348015610c9357600080fd5b506102c461233e565b348015610ca857600080fd5b506102c460048036036020811015610cbf57600080fd5b50356001600160a01b0316612344565b348015610cdb57600080fd5b506102ad60048036036020811015610cf257600080fd5b50356123c0565b348015610d0557600080fd5b506102ad600480360360a0811015610d1c57600080fd5b5080359060208101359060408101359060608101359060800135612426565b348015610d4757600080fd5b506107086124ca565b348015610d5c57600080fd5b506102ad60048036036020811015610d7357600080fd5b50356001600160a01b031661257e565b348015610d8f57600080fd5b506102ad61267f565b348015610da457600080fd5b506102ad60048036036020811015610dbb57600080fd5b50356126bd565b610dcb33612723565b565b600080546001600160a01b03161580610df057506000546001600160a01b031633145b610e2f576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b610e37611af2565b601355610e42611c2d565b601455610e4d611e83565b6015819055601180548201905560408051918252517f176b02bb2d12439ff7a20b59f402cca16c76f50508b13ef3166a600eb719354a9181900360200190a15060155490565b60155481565b6000546001600160a01b03161580610ebb57506000546001600160a01b031633145b610efa576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b602480546001600160a01b0319166001600160a01b0392909216919091179055565b6001600160a01b0382166000908152600d60205260408120610f44908363ffffffff61286016565b610f8c576040805162461bcd60e51b815260206004820152601460248201527319195b1959d85d1a5bdb881b9bdd08199bdd5b9960621b604482015290519081900360640190fd5b610f94615304565b50506001600160a01b038083166000908152600b602090815260408083208585168452825291829020825180840190935280548084526001909101549093169101525b92915050565b60115481565b6000546001600160a01b0316158061100557506000546001600160a01b031633145b611044576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b601455565b6000808080808061106160048863ffffffff61286016565b6110a8576040805162461bcd60e51b81526020600482015260136024820152721d985b1a59185d1bdc881b9bdd08199bdd5b99606a1b604482015290519081900360640190fd5b6110b061531b565b506001600160a01b03808816600090815260036020818152604092839020835161014081018552815490951685526001810154858301526002810154858501529182015460ff16151560608086019190915283519081018452600483015481526005830154918101919091526006820154818401526080840152600781015460a0840152600881015460c0840152600981015460e0840152600c015461010083015251610120820152611161615384565b5060808101516020808301516040808501516060909501518451938501519190940151919c949b509299509097509095509350915050565b6000546001600160a01b031615806111bb57506000546001600160a01b031633145b6111fa576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b601255565b6000546001600160a01b0316158061122157506000546001600160a01b031633145b611260576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b61126b83838361287c565b505050565b6001600160a01b0381166000908152600c602052604081206060919061129590612973565b90506060816040519080825280602002602001820160405280156112c3578160200160208202803883390190505b50905060005b82811015611325576001600160a01b0385166000908152600c602052604090206112f9908263ffffffff61297e16565b82828151811061130557fe5b6001600160a01b03909216602092830291909101909101526001016112c9565b509392505050565b6001600160a01b0381166000908152600c60205260408120819061135090612973565b90506000805b82811015611325576001600160a01b0385166000908152600c60205260408120611386908363ffffffff61297e16565b905061139281876120b0565b9092019150600101611356565b61126b83838361298a565b6060806113be60048463ffffffff61286016565b611405576040805162461bcd60e51b81526020600482015260136024820152721d985b1a59185d1bdc881b9bdd08199bdd5b99606a1b604482015290519081900360640190fd5b6001600160a01b0383166000908152600d6020526040812061142690612973565b9050606081604051908082528060200260200182016040528015611454578160200160208202803883390190505b509050606082604051908082528060200260200182016040528015611483578160200160208202803883390190505b50905060005b83811015611520576001600160a01b0387166000908152600d602052604081206114b9908363ffffffff61297e16565b9050808483815181106114c857fe5b6001600160a01b039283166020918202929092018101919091528982166000908152600b825260408082209385168252929091522054835184908490811061150c57fe5b602090810291909101015250600101611489565b50909350915050915091565b60125481565b606080600060036000856001600160a01b03166001600160a01b03168152602001908152602001600020600c0154905060608160405190808252806020026020018201604052801561158e578160200160208202803883390190505b5090506060826040519080825280602002602001820160405280156115bd578160200160208202803883390190505b50905060005b83811015611659576001600160a01b0387166000908152600360209081526040808320848452600b01909152902060010154835184908390811061160357fe5b6020908102919091018101919091526001600160a01b0388166000908152600382526040808220848352600b019092522060020154825183908390811061164657fe5b60209081029190910101526001016115c3565b509350915050915091565b6002546001600160a01b0382166000908152600360205260408120600101549091610fd7919063ffffffff612a4b16565b60145481565b600081116116f0576040805162461bcd60e51b815260206004820152601960248201527f696e76616c696420756e64656c656761746520616d6f756e7400000000000000604482015290519081900360640190fd5b6116fb823383612a8d565b5050565b6001600160a01b0382166000908152600d60205260408120611727908363ffffffff61286016565b61176f576040805162461bcd60e51b815260206004820152601460248201527319195b1959d85d1a5bdb881b9bdd08199bdd5b9960621b604482015290519081900360640190fd5b611777615304565b506001600160a01b038084166000908152600b6020908152604080832086851684528252918290208251808401909352805480845260019091015490931690820152906117c5908590612d80565b949350505050565b6116fb338383612e60565b6117e281336130cc565b50565b6117f33334868686866133e9565b60408051338152346020820152808201869052606081018590526080810184905260a0810183905290517f05d343d8c69939dd5b3aa8c5e5e628c34a05cee0070b7935d67a041b27ce8f1e9181900360c00190a150505050565b61185e60048263ffffffff61286016565b6118a5576040805162461bcd60e51b81526020600482015260136024820152721d985b1a59185d1bdc881b9bdd08199bdd5b99606a1b604482015290519081900360640190fd5b600034116118f6576040805162461bcd60e51b81526020600482015260196024820152781a5b9d985b1a590819195b1959d85d1a5bdb88185b5bdd5b9d603a1b604482015290519081900360640190fd5b6117e2338234613673565b601854600e5460609182918111156119185750600e545b606081604051908082528060200260200182016040528015611944578160200160208202803883390190505b509050606082604051908082528060200260200182016040528015611973578160200160208202803883390190505b50905060005b83811015611a2157600e818154811061198e57fe5b9060005260206000200160009054906101000a90046001600160a01b03168382815181106119b857fe5b60200260200101906001600160a01b031690816001600160a01b031681525050611a02600e82815481106119e857fe5b6000918252602090912001546001600160a01b0316611664565b828281518110611a0e57fe5b6020908102919091010152600101611979565b509093509150509091565b6001600160a01b03166000908152600a602052604090205490565b6000546001600160a01b03161580611a6957506000546001600160a01b031633145b611aa8576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b600080546040516001600160a01b03909116907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0908390a3600080546001600160a01b0319169055565b600080611b0c60115460125461380790919063ffffffff16565b905060008060006016600a0154841015611b8f57601f54602054611b5b9190611b4f90611b4090889063ffffffff61380716565b6001549063ffffffff61383c16565b9063ffffffff61387e16565b602154909350611b7290849063ffffffff612a4b16565b601354909250611b88908363ffffffff61389116565b9050611bf8565b601f54600154602054611bbe9291611b4f91611bb290899063ffffffff61380716565b9063ffffffff61383c16565b602154909350611bd590849063ffffffff612a4b16565b9150816013541115611bf457601354611b88908363ffffffff61383c16565b5060005b602254811115611c0757506022545b602354811015611c1657506023545b935050505090565b6000546001600160a01b031690565b6000611c4660115460135461387e90919063ffffffff16565b905090565b6001600160a01b038083166000908152600660209081526040808320938516835292815290829020548251818152818302810190920190925260609182918290828015611ca2578160200160208202803883390190505b509050606082604051908082528060200260200182016040528015611cd1578160200160208202803883390190505b50905060005b83811015611d9e576001600160a01b038089166000908152600660209081526040808320938b16835292905220805482908110611d1057fe5b906000526020600020906003020160020154828281518110611d2e57fe5b6020908102919091018101919091526001600160a01b03808a166000908152600683526040808220928b168252919092529020805482908110611d6d57fe5b906000526020600020906003020160000154838281518110611d8b57fe5b6020908102919091010152600101611cd7565b5090969095509350505050565b6000546001600160a01b03161580611dcd57506000546001600160a01b031633145b611e0c576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b8815611e185760188990555b8715611e245760198890555b8615611e305760168790555b8515611e3c5760178690555b8415611e4857601a8590555b8315611e5457601b8490555b8215611e6057601c8390555b8115611e6c57601d8290555b8015611e7857601e8190555b505050505050505050565b602154601454600091611c46919063ffffffff612a4b16565b60608060606000611ead6004612973565b9050606081604051908082528060200260200182016040528015611edb578160200160208202803883390190505b509050606082604051908082528060200260200182016040528015611f0a578160200160208202803883390190505b509050606083604051908082528060200260200182016040528015611f39578160200160208202803883390190505b50905060005b84811015612013576000611f5a60048363ffffffff61297e16565b905080858381518110611f6957fe5b60200260200101906001600160a01b031690816001600160a01b03168152505060036000826001600160a01b03166001600160a01b0316815260200190815260200160002060010154848381518110611fbe57fe5b60200260200101818152505060036000826001600160a01b03166001600160a01b0316815260200190815260200160002060020154838381518110611fff57fe5b602090810291909101015250600101611f3f565b509195509350915050909192565b6001600160a01b0381166000908152600d60205260409020612049903363ffffffff61286016565b612090576040805162461bcd60e51b815260206004820152601360248201527219195b1959d85d1bdc881b9bdd08199bdd5b99606a1b604482015290519081900360640190fd5b61209a81336138eb565b6117e281336139ff565b60135481565b60115490565b6001600160a01b0382166000908152600d602052604081206120d8908363ffffffff61286016565b612120576040805162461bcd60e51b815260206004820152601460248201527319195b1959d85d1a5bdb881b9bdd08199bdd5b9960621b604482015290519081900360640190fd5b61212861531b565b506001600160a01b03808416600090815260036020818152604092839020835161014081018552815490951685526001810154858301526002810154858501529182015460ff16151560608086019190915283519081018452600483015481526005830154918101919091526006820154818401526080840152600781015460a0840152600881015460c0840152600981015460e0840152600c0154610100830152516101208201526121d9615304565b506001600160a01b038085166000818152600b60209081526040808320888616845282528083208151808301835281548152600190910154909516858301529282526008905290812054612234908790879060001901613ab3565b6001600160a01b0387166000908152600860205260409020600101549091508015612298576000612269888560000151612d80565b905061229261228586602001518461380790919063ffffffff16565b829063ffffffff61387e16565b83019250505b5095945050505050565b6060806016600701546040519080825280602002602001820160405280156122d4578160200160208202803883390190505b50905060005b601d54811015612337576001600160a01b0384166000908152600360209081526040808320848452600d01909152902054825160ff9091169083908390811061231f57fe5b911515602092830291909101909101526001016122da565b5092915050565b60135490565b6001600160a01b0381166000908152600c602052604081208190819061236990612973565b905060005b818110156123b7576001600160a01b0385166000908152600c6020526040812061239e908363ffffffff61297e16565b90506123aa81876116ff565b909301925060010161236e565b50909392505050565b6000546001600160a01b031615806123e257506000546001600160a01b031633145b612421576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b601355565b6000546001600160a01b0316158061244857506000546001600160a01b031633145b612487576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b841561249357601f8590555b831561249f5760208490555b82156124ab5760218390555b81156124b75760228290555b80156124c35760238190555b5050505050565b60005460609081906001600160a01b031615806124f157506000546001600160a01b031633145b612530576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b60105460ff1680156125435750600e5415155b1561256e57600e5461255b9060009060001901613c18565b612563613dce565b6010805460ff191690555b612576611901565b915091509091565b6000546001600160a01b031615806125a057506000546001600160a01b031633145b6125df576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b6001600160a01b0381166126245760405162461bcd60e51b81526004018080602001828103825260268152602001806154256026913960400191505060405180910390fd5b600080546040516001600160a01b03808516939216917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e091a3600080546001600160a01b0319166001600160a01b0392909216919091179055565b61268833613e4b565b6040805133815290517f1082630c653c8dffd8888a62413c7140ad3d847809fd6ec16bdf9b758ddf821c9181900360200190a1565b6000546001600160a01b031615806126df57506000546001600160a01b031633145b61271e576040805162461bcd60e51b81526020600482018190526024820152600080516020615508833981519152604482015290519081900360640190fd5b601155565b61273460048263ffffffff61286016565b61277b576040805162461bcd60e51b81526020600482015260136024820152721d985b1a59185d1bdc881b9bdd08199bdd5b99606a1b604482015290519081900360640190fd5b6001600160a01b0381166000908152600a6020526040902054806127d05760405162461bcd60e51b81526004018080602001828103825260218152602001806154776021913960400191505060405180910390fd5b6040516001600160a01b0383169082156108fc029083906000818181858888f19350505050158015612806573d6000803e3d6000fd5b506001600160a01b0382166000818152600a60209081526040808320929092558151928352820183905280517fd08557b9e603c16831f1e4374c49cf0f14da892cfb57a9a08a6837d2326f08599281900390910190a15050565b6000612875836001600160a01b038416614079565b9392505050565b600080805b84518110156128dc5784818151811061289657fe5b6020026020010151830192508381815181106128ae57fe5b6020026020010151156128d4578481815181106128c757fe5b6020026020010151820191505b600101612881565b5060014311156129015760245461290190829084906001600160a01b03168888614091565b602480546001600160a01b0319164117905560005b845181101561296b5761296386828151811061292e57fe5b602002602001015186838151811061294257fe5b602002602001015186848151811061295657fe5b602002602001015161418f565b600101612916565b505050505050565b6000610fd7826143ee565b600061287583836143f2565b61299b60048463ffffffff61286016565b6129a45761126b565b604080516001600160a01b03851681526020810184905260028183015290517f45a371af55b0726877a30f464edc14db5879ab096590bacce682cf6c182235969181900360600190a1612a0c83612a0283600163ffffffff61383c16565b601c548590614456565b612a1583614685565b6001600160a01b0383166000908152600960205260409020643afff4417f6004820155600201805460ff19166001179055505050565b600061287583836040518060400160405280601a81526020017f536166654d6174683a206469766973696f6e206279207a65726f0000000000008152506146b5565b6001600160a01b03808416600090815260066020908152604080832093861683529290522054600711612af15760405162461bcd60e51b81526004018080602001828103825260258152602001806155a56025913960400191505060405180910390fd5b6001600160a01b0383166000908152600d60205260409020612b19908363ffffffff61286016565b612b61576040805162461bcd60e51b815260206004820152601460248201527319195b1959d85d1a5bdb881b9bdd08199bdd5b9960621b604482015290519081900360640190fd5b612b6b8383614757565b6001600160a01b038084166000908152600360209081526040808320600b8352818420948716845293909152812090612ba48685614761565b90508082600001541015612bff576040805162461bcd60e51b815260206004820152601c60248201527f6e6f7420656e6f7567682064656c65676174696f6e2073686172657300000000604482015290519081900360640190fd5b81548190038255612c108686614835565b6001600160a01b0386811690861614808015612c315750600384015460ff16155b8015612c4d57508360070154612c4b888560000154612d80565b105b15612c5b57612c5b87614685565b6000612c67888461483f565b600986018054600190810190915560025490870154919250612c8f919063ffffffff612a4b16565b612ca157612c9c886148bb565b612caa565b612caa886149b4565b601b54600090612cc190429063ffffffff61389116565b6001600160a01b03808b166000818152600660209081526040808320948e168352938152838220845160608082018752898252438285019081528288018981528454600181810187559588529686902093516003909702909301958655519285019290925551600290930192909255835192835233908301528183018b9052810183905290519192507f54feacf7d18f42300ff65ba8829f17724df4915a8b1984c5fee2cc42d4027f07919081900360800190a1505050505050505050565b6000612d8a61531b565b506001600160a01b0380841660009081526003602081815260409283902083516101408101855281549095168552600181015485830190815260028201548686019081529382015460ff16151560608088019190915285519081018652600483015481526005830154938101939093526006820154838601526080860192909252600781015460a0860152600881015460c0860152600981015460e0860152600c015461010085015291516101208401525190516117c59190612e5490869063ffffffff614a5716565b9063ffffffff612a4b16565b612e7160048463ffffffff61286016565b612eb8576040805162461bcd60e51b81526020600482015260136024820152721d985b1a59185d1bdc881b9bdd08199bdd5b99606a1b604482015290519081900360640190fd5b6001600160a01b03831660009081526003602052604090208215612fc95762015180612ef182600801544261383c90919063ffffffff16565b1015612f2e5760405162461bcd60e51b81526004018080602001828103825260318152602001806155746031913960400191505060405180910390fd5b6005810154831115612f715760405162461bcd60e51b815260040180806020018281038252602b815260200180615549602b913960400191505060405180910390fd5b60068101546004820154612f8c90859063ffffffff61383c16565b1115612fc95760405162461bcd60e51b81526004018080602001828103825260368152602001806153ef6036913960400191505060405180910390fd5b811561307257806007015482116130115760405162461bcd60e51b815260040180806020018281038252602a8152602001806154bd602a913960400191505060405180910390fd5b806001015482111561306a576040805162461bcd60e51b815260206004820152601d60248201527f73656c662064656c65676174696f6e2062656c6f77206d696e696d756d000000604482015290519081900360640190fd5b600781018290555b821561308657600481018390554260088201555b604080513381526020810185905280820184905290517f0cbf9ae83d6ba5a543e073cd712848d60903cb41413e549cd768096998ea57a69181900360600190a150505050565b6001600160a01b0382166000908152600d602052604090206130f4908263ffffffff61286016565b61313c576040805162461bcd60e51b815260206004820152601460248201527319195b1959d85d1a5bdb881b9bdd08199bdd5b9960621b604482015290519081900360640190fd5b613144615304565b506001600160a01b038083166000818152600b6020908152604080832086861680855290835281842082518084018452815481526001909101549096168684015293835260038252808320600683528184209484529390915281209080805b835481101561329a57428482815481106131b957fe5b9060005260206000209060030201600201541015613292576131fe8482815481106131e057fe5b6000918252602090912060039091020154849063ffffffff61389116565b84549093508490600019810190811061321357fe5b906000526020600020906003020184828154811061322d57fe5b60009182526020909120825460039092020190815560018083015490820155600291820154910155835484908061326057fe5b600082815260208120600019928301600381029091018281556001808201849055600290910192909255909255920191015b6001016131a3565b50600082116132f0576040805162461bcd60e51b815260206004820152601f60248201527f6e6f20756e626f6e64696e6720616d6f756e7420746f20776974686472617700604482015290519081900360640190fd5b6040516001600160a01b0387169083156108fc029084906000818181858888f19350505050158015613326573d6000803e3d6000fd5b5060125461333a908363ffffffff61383c16565b601255845115801561334b57508254155b1561335a5761335a8787614ab0565b600984015461336f908263ffffffff61383c16565b6009850155600284015415801561338857506009840154155b156133965761339687614b51565b604080516001600160a01b03808a1682528816602082015280820184905290517f9b1bfa7fa9ee420a16e124f794c35ac9f90472acc99140eb2f6447c714cad8eb9181900360600190a150505050505050565b6133fa60048763ffffffff61286016565b1561344c576040805162461bcd60e51b815260206004820152601760248201527f76616c696461746f7220616c7265616479206578697374000000000000000000604482015290519081900360640190fd5b6000851161349d576040805162461bcd60e51b81526020600482015260196024820152781a5b9d985b1a590819195b1959d85d1a5bdb88185b5bdd5b9d603a1b604482015290519081900360640190fd5b8085116134f1576040805162461bcd60e51b815260206004820152601d60248201527f73656c662064656c65676174696f6e2062656c6f77206d696e696d756d000000604482015290519081900360640190fd5b6001548311156135325760405162461bcd60e51b815260040180806020018281038252602c81526020018061544b602c913960400191505060405180910390fd5b828211156135715760405162461bcd60e51b815260040180806020018281038252603c8152602001806155fa603c913960400191505060405180910390fd5b828411156135b05760405162461bcd60e51b81526004018080602001828103825260308152602001806155ca6030913960400191505060405180910390fd5b6135b8615384565b5060408051606081018252858152602081018590529081018390526135e460048863ffffffff614c5816565b506001600160a01b0387166000818152600360209081526040918290208451600482015590840151600582015590830151600682015560078101849055426008820181905581546001600160a01b031916909217905561364388614c6d565b61364e888989613673565b5050506001600160a01b03909416600090815260096020526040902043905550505050565b6001600160a01b0382166000908152600d6020526040902061369b908463ffffffff61286016565b61373b576001600160a01b0382166000908152600d602052604090206136c7908463ffffffff614c5816565b506001600160a01b0383166000908152600c602052604090206136f0908363ffffffff614c5816565b506001600160a01b038083166000908152600b6020908152604080832093871680845293909152902060010180546001600160a01b031916909117905561373682614c76565b613745565b6137458284614757565b60006137518383614c7f565b601254909150613767908363ffffffff61389116565b6012556001600160a01b038084166000908152600b6020908152604080832093881683529290522080546137a1908363ffffffff61389116565b81556137ad8486614835565b6137b6846149b4565b604080516001600160a01b0380871682528716602082015280820185905290517f510b11bb3f3c799b11307c01ab7db0d335683ef5b2da98f7697de744f465eacc9181900360600190a15050505050565b6000670de0b6b3a7640000826ec097ce7bc90715b34b9f100000000085028161382c57fe5b048161383457fe5b049392505050565b600061287583836040518060400160405280601e81526020017f536166654d6174683a207375627472616374696f6e206f766572666c6f770000815250614cf8565b6000670de0b6b3a7640000838302613834565b600082820183811015612875576040805162461bcd60e51b815260206004820152601b60248201527f536166654d6174683a206164646974696f6e206f766572666c6f770000000000604482015290519081900360640190fd5b60006138f683614d52565b90506000613905848484613ab3565b6001600160a01b0380861660009081526007602090815260408083209388168352929052206001015490915061393c908590614eee565b6001600160a01b0380851660009081526007602090815260408083209387168352929052908120818155600181018290556002015580156139f9576040516001600160a01b0384169082156108fc029083906000818181858888f193505050501580156139ad573d6000803e3d6000fd5b50604080516001600160a01b0380871682528516602082015280820183905290517feb684bfe29b8ed3dea20bb7a06e215063c91298ef73d01421da812708d5b1dde9181900360600190a15b50505050565b6001600160a01b038083166000818152600b60209081526040808320948616835293815283822092825260089052919091205460001901613a408482614f56565b6001600160a01b03848116600090815260076020908152604080832093871683529290529081204360028201556001018290558254613a80908690612d80565b6001600160a01b039586166000908152600760209081526040808320979098168252959095529490932093909355505050565b6000613abd615384565b506001600160a01b03808516600081815260076020908152604080832094881683529381528382208451606081018652815481526001820154818401526002909101548186015292825260039052918220600c0154909190815b81811015613bf557613b27615384565b506001600160a01b0388166000908152600360209081526040808320848452600b0182529182902082516060810184528154815260018201549281019290925260020154818301819052918601519091118015613b875750438160400151105b15613bec5780516020860151811115613bea57613bb28a876020015184600001518960000151614f8b565b85019450613be0613bd2836020015160015461383c90919063ffffffff16565b87519063ffffffff61387e16565b8652602086018190525b505b50600101613b17565b50613c0a878460200151878660000151614f8b565b909101925050509392505050565b818180821415613c295750506116fb565b6000613c3b600286860305860161504c565b90505b818313613daa575b80613c508461504c565b1115613c6157600190920191613c46565b613c6a8261504c565b811115613c7d5760001990910190613c61565b818313613da5576000600e8481548110613c9357fe5b600091825260209091200154600e80546001600160a01b0390921692509084908110613cbb57fe5b600091825260209091200154600e80546001600160a01b039092169186908110613ce157fe5b9060005260206000200160006101000a8154816001600160a01b0302191690836001600160a01b0316021790555080600e8481548110613d1d57fe5b600091825260208083209190910180546001600160a01b0319166001600160a01b039485161790559183168152600f91829052604081206001868101909155600e805491880193929188908110613d7057fe5b60009182526020808320909101546001600160a01b031683528201929092526040019020555060019290920191600019909101905b613c3e565b81851215613dbc57613dbc8583613c18565b838312156124c3576124c38385613c18565b600e545b61012c8111156117e257600f6000600e6001840381548110613df057fe5b60009182526020808320909101546001600160a01b03168352820192909252604001812055600e805480613e2057fe5b600082815260209020810160001990810180546001600160a01b031916905590810190915501613dd2565b613e5c60048263ffffffff61286016565b613ea3576040805162461bcd60e51b81526020600482015260136024820152721d985b1a59185d1bdc881b9bdd08199bdd5b99606a1b604482015290519081900360640190fd5b6001600160a01b03811660009081526003602081905260409091209081015460ff16613f0d576040805162461bcd60e51b81526020600482015260146024820152731d985b1a59185d1bdc881b9bdd081a985a5b195960621b604482015290519081900360640190fd5b6001600160a01b03821660009081526009602052604090206002015460ff1615613f71576040805162461bcd60e51b815260206004820152601060248201526f1d985b1a59185d1bdc881a985a5b195960821b604482015290519081900360640190fd5b6001600160a01b038216600090815260096020526040902060040154428110613fd4576040805162461bcd60e51b815260206004820152601060248201526f1d985b1a59185d1bdc881a985a5b195960821b604482015290519081900360640190fd5b6001600160a01b0383166000908152600b6020908152604080832090915281208054909190614004908690612d80565b9050836007015481116140485760405162461bcd60e51b81526004018080602001828103825260218152602001806155286021913960400191505060405180910390fd5b6001600160a01b03851660009081526009602052604081206004015560038401805460ff191690556124c3856149b4565b60009081526001919091016020526040902054151590565b60006140a3868663ffffffff61380716565b6017549091506000906140cf906140c0908463ffffffff61387e16565b6016549063ffffffff61389116565b905060006140e88260155461387e90919063ffffffff16565b90506140f4868261505e565b600154614107818463ffffffff61383c16565b905060005b865181101561418357600061413d8a88848151811061412757fe5b602002602001015161380790919063ffffffff16565b9050600061415a82611b4f8660155461387e90919063ffffffff16565b905061417989848151811061416b57fe5b60200260200101518261505e565b505060010161410c565b50505050505050505050565b6001600160a01b038316600090815260036020908152604080832060099092528220601d54600182015492939192816141c457fe5b6001808501805490910190556001600160a01b038816600090815260036020908152604080832094909306808352600d9094019052205490915060ff1684158115801561420e5750805b15614258576003808501805460019081019091556001600160a01b038a16600090815260209283526040808220878352600d0190935291909120805460ff191690911790556142a1565b818015614263575080155b156142a157600380850180546000190190556001600160a01b038916600090815260209182526040808220868352600d0190925220805460ff191690555b80156142f5576003840154604080516001600160a01b038b16815260208101929092524382820152517ffce808888288e344693080c251304527eac43a033d1a4151fc74d24a67b47ec09181900360600190a15b601d548454601e5490820191600091614314919063ffffffff61387e16565b601d54909150819003438310801561432f5750808760030154115b156143e157600388015460ff166143e157604080516001600160a01b038d168152602081018c905260018183015290517f45a371af55b0726877a30f464edc14db5879ab096590bacce682cf6c182235969181900360600190a161439d8b600243038c601660040154614456565b6143a68b614685565b6019546143ba90429063ffffffff61389116565b600488015560006003808901829055600189018290556001600160a01b038d169091526020525b5050505050505050505050565b5490565b815460009082106144345760405162461bcd60e51b81526004018080602001828103825260228152602001806153cd6022913960400191505060405180910390fd5b82600001828154811061444357fe5b9060005260206000200154905092915050565b438311156144955760405162461bcd60e51b81526004018080602001828103825260258152602001806154986025913960400191505060405180910390fd5b6001600160a01b03841660009081526003602052604081206002549091906144ca908490611b4f90879063ffffffff614a5716565b90504385101561460a576001600160a01b0386166000908152600d602052604081206144f590612973565b905060005b81811015614607576001600160a01b0388166000908152600d6020526040812061452a908363ffffffff61297e16565b6001600160a01b03808b16600090815260066020908152604080832093851683529290529081209192505b81548110156145fc57600082828154811061456c57fe5b9060005260206000209060030201905080600001546000141561458f57506145f4565b8a816001015410156145a157506145f4565b42816002015410156145b357506145f4565b80546000906145c8908b63ffffffff61387e16565b82549091506145dd908263ffffffff61383c16565b82556145ef888263ffffffff61383c16565b975050505b600101614555565b5050506001016144fa565b50505b6001820154819081111561461f575060018201545b60018301541561465057600061464284600101548361380790919063ffffffff16565b905061464e88826150da565b505b6001830154614665908263ffffffff61383c16565b6001840155614673816150e4565b61467c876148bb565b50505050505050565b6001600160a01b038116600090815260036020819052604090912001805460ff191660011790556117e2816148bb565b600081836147415760405162461bcd60e51b81526004018080602001828103825283818151815260200191508051906020019080838360005b838110156147065781810151838201526020016146ee565b50505050905090810190601f1680156147335780820380516001836020036101000a031916815260200191505b509250505060405180910390fd5b50600083858161474d57fe5b0495945050505050565b6116fb82826138eb565b600061476b61531b565b506001600160a01b0380841660009081526003602081815260409283902083516101408101855281549095168552600181015485830190815260028201548686019081529382015460ff16151560608088019190915285519081018652600483015481526005830154938101939093526006820154838601526080860192909252600781015460a0860152600881015460c0860152600981015460e0860152600c01546101008501529151610120840152905190516117c59190612e54908663ffffffff614a5716565b6116fb82826139ff565b6001600160a01b038216600090815260036020526040812060028101548261486d828663ffffffff61383c16565b915081614885575060018201805460009091556148ad565b61488f8686612d80565b60018401549091506148a7908263ffffffff61383c16565b60018401555b600290920155905092915050565b6001600160a01b0381166000908152600f6020526040902054806148df57506117e2565b600e80549060009060001983018381106148f557fe5b600091825260209091200154600e80546001600160a01b0390921692508291600019860190811061492257fe5b600091825260208083209190910180546001600160a01b0319166001600160a01b039485161790559183168152600f90915260409020839055600e80548061496657fe5b60008281526020808220830160001990810180546001600160a01b03191690559092019092556001600160a01b0386168252600f9052604081205550506010805460ff191660011790555050565b6001600160a01b0381166000908152600f6020526040812054906149d783611664565b9050806149e55750506117e2565b81614a4557600e80546001810182557fbb7b4a454dc3493923482f07822329ed19e8244eff582cc204f8554c3620c3fd0180546001600160a01b0319166001600160a01b03861690811790915590546000918252600f6020526040909120555b50506010805460ff1916600117905550565b600082614a6657506000610fd7565b82820282848281614a7357fe5b04146128755760405162461bcd60e51b81526004018080602001828103825260218152602001806154e76021913960400191505060405180910390fd5b6001600160a01b0382166000908152600d60205260409020614ad8908263ffffffff61512c16565b506001600160a01b038083166000818152600b60209081526040808320948616808452948252808320838155600190810180546001600160a01b0319169055938352600782528083209483529381528382208281559283018290556002909201819055600c9091522061126b908363ffffffff61512c16565b614b6260048263ffffffff61512c16565b506001600160a01b0381166000908152600a60205260409020548015614b9957601154614b95908263ffffffff61383c16565b6011555b6001600160a01b0382166000908152600a602090815260408083208390556008808352818420848155600190810185905560098085528386208681558083018790556002808201805460ff1990811690915560038084018a905560049384018a90559788905295882080546001600160a01b03191681559384018890558301879055948201805490941690935592830184905560058301849055600683018490556007830184905582018390558101829055600c01556116fb826148bb565b6000612875836001600160a01b038416615141565b6117e28161518b565b6116fb81614d52565b6001600160a01b038216600090815260036020526040812060018101548290614cab5750600154614cb8565b614cb58585614761565b90505b6001820154614ccd908563ffffffff61389116565b60018301556002820154614ce7908263ffffffff61389116565b600290920191909155905092915050565b60008184841115614d4a5760405162461bcd60e51b81526020600482018181528351602484015283519092839260449091019190850190808383600083156147065781810151838201526020016146ee565b505050900390565b6000614d5c61531b565b506001600160a01b03808316600081815260036020818152604080842081516101408101835281549097168752600180820154888501526002820154888401529381015460ff16151560608089019190915282519081018352600482015481526005820154818501526006820154818401526080880152600781015460a088015260088082015460c0890152600982015460e0890152600c90910154610100880152815161012088015294845293905291812080549092614e23919063ffffffff61383c16565b600183015490915060009015614e4f5760208401516001840154614e4c9163ffffffff61380716565b90505b6001600160a01b0386166000908152600360209081526040808320858452600a01909152902054614e808784614eee565b614e90818363ffffffff61389116565b6001600160a01b038816600090815260036020908152604080832088548452600a019091528082209290925585548152908120600190810181905585548101865580860191909155614ee3908490613891565b979650505050505050565b6001600160a01b0382166000908152600360209081526040808320848452600a019091529020600101805460001901908190556116fb576001600160a01b0382166000908152600360209081526040808320848452600a019091528120818155600101555050565b6001600160a01b039091166000908152600360209081526040808320938352600a909301905220600190810180549091019055565b6000614f956153a5565b506001600160a01b0385166000908152600360209081526040808320878452600a018252918290208251808401909352805483526001015490820152614fd96153a5565b506001600160a01b0386166000908152600360209081526040808320878452600a0182528083208151808301909252805480835260019091015492820192909252835190929161502e9163ffffffff61383c16565b9050615040858263ffffffff61387e16565b98975050505050505050565b6000610fd7600e83815481106119e857fe5b6001600160a01b03821660009081526003602052604081206004015461508b90839063ffffffff61387e16565b9050600061509f838363ffffffff61383c16565b6001600160a01b039094166000908152600a602090815260408083208054909501909455600890529190912060010180549093019092555050565b6116fb82826151b8565b6012805482900390556011805482900390556040805182815290517fb90306ad06b2a6ff86ddc9327db583062895ef6540e62dc50add009db5b356eb9181900360200190a150565b6000612875836001600160a01b03841661523e565b600061514d8383614079565b61518357508154600181810184556000848152602080822090930184905584548482528286019093526040902091909155610fd7565b506000610fd7565b6001600160a01b03166000908152600860209081526040808320600180825501839055600a909152812055565b60006151c383614d52565b90506151cf8382614f56565b604080516060810182529182526020808301938452438383019081526001600160a01b0390951660008181526003808452848220600c810180548452600b9091018552948220955186559551600180870191909155965160029095019490945590925291905280549091019055565b600081815260018301602052604081205480156152fa578354600019808301919081019060009087908390811061527157fe5b906000526020600020015490508087600001848154811061528e57fe5b6000918252602080832090910192909255828152600189810190925260409020908401905586548790806152be57fe5b60019003818190600052602060002001600090559055866001016000878152602001908152602001600020600090556001945050505050610fd7565b6000915050610fd7565b604080518082019091526000808252602082015290565b60405180610140016040528060006001600160a01b031681526020016000815260200160008152602001600015158152602001615356615384565b81526020016000815260200160008152602001600081526020016000815260200161537f6153bf565b905290565b60405180606001604052806000815260200160008152602001600081525090565b604051806040016040528060008152602001600081525090565b604051806020016040529056fe456e756d657261626c655365743a20696e646578206f7574206f6620626f756e6473636f6d6d697373696f6e2063616e6e6f74206265206368616e676564206d6f7265207468616e206d6178206368616e676520726174654f776e61626c653a206e6577206f776e657220697320746865207a65726f2061646472657373636f6d6d697373696f6e206d617820726174652063616e6e6f74206265206d6f7265207468616e20313030256e6f2076616c696461746f7220636f6d6d697373696f6e20746f2072657761726463616e6e6f7420736c61736820696e66726174696f6e7320696e20746865206675747572656d696e696d756d2073656c662064656c65676174696f6e2063616e6e6f74206265206465637265617365536166654d6174683a206d756c7469706c69636174696f6e206f766572666c6f774f776e61626c653a2063616c6c6572206973206e6f7420746865206f776e657273656c662064656c65676174696f6e20746f6f206c6f7720746f20756e6a61696c636f6d6d697373696f6e2063616e6e6f74206265206d6f7265207468616e20746865206d61782072617465636f6d6d697373696f6e2063616e6e6f74206265206368616e676564206d6f7265207468616e206f6e6520696e20323468746f6f206d616e7920756e626f6e64696e672064656c65676174696f6e20656e7472696573636f6d6d697373696f6e20726174652063616e6e6f74206265206d6f7265207468616e20746865206d61782072617465636f6d6d697373696f6e206d6178206368616e676520726174652063616e206e6f74206265206d6f7265207468616e20746865206d61782072617465a2646970667358221220d03470f1562168f3db2d9e7432853c15f15f640c1c0e3c1c6e792a4bd4a2eb4464736f6c63430006000033"
+}
+```
+
+***
+
+#### account_getStorageAt
+
+Returns the value from a storage position at a given address.
+
+##### Parameters
+
+1. `DATA`, 20 Bytes - address of the storage.
+2. `QUANTITY` - integer of the position in the storage.
+3. `QUANTITY|TAG` - integer block number, or the string "latest", "earliest" or "pending", see the default block parameter
+
+```js
+"params": [
+    "0x0000000000000000000000000000000000001337",
+    "0x1",
+    "latest"
+],
+```
+
+##### Returns
+
+`DATA` - the code from the given address.
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://fengari-1.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "account_getStorageAt", 
+    "params": [
+        "0x0000000000000000000000000000000000001337",
+        "0x1",
+        "latest"
+    ],
+    "id": 1
+}'
+
+// Result
+{
+    "jsonrpc":"2.0",
+    "id":1,
+    "result":"0x0000000000000000000000000000000000000000000000000de0b6b3a7640000"
 }
 ```
 
