@@ -14,10 +14,10 @@ To talk to an Kardia node from inside a JavaScript application use the [kardiaTo
 
 ## JSON-RPC Endpoint
 
-| Client | URL | TYPE
+| Client | URL |
 |-------|:------------:|
-| Go |http://0.0.0.0:8545 |Local |
-| Go |https://rpc.kardiachain.io |Mainnet |
+| Local |http://0.0.0.0:8545 |
+| Mainnet |https://rpc.kardiachain.io |
 
 
 ### Go
