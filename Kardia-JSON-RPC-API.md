@@ -19,6 +19,7 @@ Default JSON-RPC endpoints:
 | Client | URL |
 |-------|:------------:|
 | Go |http://0.0.0.0:8545 |
+| Go |https://rpc.kardiachain.io |
 
 
 ### Go
