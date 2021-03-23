@@ -10,7 +10,7 @@
 
 ## JavaScript API
 
-To talk to an Kardia node from inside a JavaScript application use the [kardiaTool](https://github.com/kardiachain/kardiaTool) library, which gives a convenient interface for the RPC methods.
+To talk to an Kardia node from inside a JavaScript application use the [Kardia Javascript SDK](https://github.com/kardiachain/kardia-js-sdk) library, which gives a convenient interface for the RPC methods.
 
 ## JSON-RPC Endpoint
 
@@ -1295,5 +1295,126 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
     "result":"0x0000000000000000000000000000000000000000000000000de0b6b3a7640000"
 }
 ```
-
 ***
+- [Websocket](#Websocket)
+    - [Introduction](#Introduction)
+    - [kai_subscribe](#kai_subscribe)
+    - [kai_unsubscribe](#kai_unsubscribe)
+# Websocket
+## Introduction
+KardiaChain WebSocket endpoint provides support for Pub/Sub API as well as JSON-RPC filter support. Additionally, the regular KardiaChain JSON-RPC API is also supported over a WebSocket connection and documented in the 'EXAMPLE' portion for each 'KardiaChain JSON-RPC' call.
+
+All examples in this reference section uses `wscat`, but will work with any tool that supports the WebSocket protocol. Some tools you can use for making these requests.
+
+[wscat](https://github.com/websockets/wscat)
+
+[Advanced Rest Client](https://install.advancedrestclient.com/install)
+
+Websocket subscription requests should include the WS host in the WebSocket API url.
+
+```wscat -c wss://ws.kardiachain.io```
+## kai_subscribe
+Creates a new subscription over particular events. The node will return a subscription id. For each event that matches the subscription a notification with relevant data is sent together with the subscription id.
+
+#### REQUEST PARAMS
+`SUBSCRIPTION TYPE NAME` _[required]_
+* `newHeads` - Subscribing to this, fires a notification each time a new header is appended to the chain, including chain reorganizations. In case of a chain reorganization the subscription will emit all new headers for the new chain. Therefore the subscription can emit multiple headers on the same height.
+* `logs` - Returns logs that are included in new imported blocks and match the given filter criteria. In case of a chain reorganization previous sent logs that are on the old chain will be resend with the removed property set to true. Logs from transactions that ended up in the new chain are emitted. Therefore a subscription can emit logs for the same transaction multiple times.
+    * `address` (optional) - either an address or an array of addresses. Only logs that are created from these addresses are returned (optional)
+    * `topics` (optional) - only logs which match the specified topics (optional)
+##### Example
+```
+>wscat -c wss://ws.kardiachain.io
+
+// newHeads
+>{"jsonrpc":"2.0", "id": 1, "method": "kai_subscribe", "params": ["newHeads"]}
+
+// logs
+>{"jsonrpc":"2.0", "id": 1, "method": "kai_subscribe", "params": ["logs", {"address": "0x8320fe7702b96808f7bbc0d4a888ed1468216cfd", "topics": ["0xd78a0cb8bb633d06981248b816e7bd33c2a35a6089241d099fa519e361cab902"]}]}
+```
+#### RESPONSE
+##### RESULT FIELDS
+`SUBSCRIPTION ID` - ID of the newly created subscription on the node
+##### BODY
+```
+// New Subscription response
+{
+    "id": 1, 
+    "jsonrpc": "2.0", 
+    "result": "0x9cef478923ff08bf67fde6c64013158d"
+}
+
+// newHeads
+{
+  "jsonrpc": "2.0",
+  "method": "kai_subscription",
+  "params": {
+    "subscription": "0x704c16e50d85e133fd16e468d76b86d9",
+    "result": {
+      "height": 1425113,
+      "time": "2021-03-23T08:19:52.721092964Z",
+      "num_txs": 0,
+      "gasLimit": 200000000,
+      "last_block_id": {
+        "hash": "0xc6e21a187355a65f0d3c717f0e22418e64a5dece696c85e4654c1e68e9ad30bb",
+        "parts": {
+          "total": 1,
+          "hash": "0x57c768e588f9657081f98306efadc5cd90fb2afd791c41d02cbd0f06d245d418"
+        }
+      },
+      "proposer": "0x0e1a0310c5423674d471ba0978ff9bb14b283985",
+      "last_commit_hash": "0x5485f84e6be1d78f1692abbf83b4faa7931a2ba0b0c2d02f53b35a18fd247906",
+      "data_hash": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+      "validators_hash": "0x59ca23fa89015dac5f56ed9a5d7b099cf1b68ffac346304a6b60792725521751",
+      "next_validators_hash": "0x59ca23fa89015dac5f56ed9a5d7b099cf1b68ffac346304a6b60792725521751",
+      "consensus_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "app_hash": "0x07472e4796038a3c0e4adb4ff11126d63d7fcbb069e40a17989fd1fb6b59e496",
+      "evidence_hash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}
+
+// logs Subscription
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result":  [
+        {
+            "address": "0xf35a869a0f96dfd6bce6d57ecf9ef5a883b59c61",
+            "topics": [
+                "0xb0d234274aef7a61aa5a2eb44c23881ebf46a068cccbd413c978bcbd555fe17f"
+            ],
+            "data": "0x000000000000000000000000c1fe56e3f58d3244f606306611a5d10c8333f1f600000000000000000000000000000000000000000000054b40b1f852bda00000",
+            "blockHeight": 5,
+            "transactionHash": "0x8d8d38bf099ec1a3b5bcc4dbc091dc62020236023863f7afb6f852a9d4828a0b",
+            "transactionIndex": 0,
+            "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "logIndex": 1,
+            "removed": false
+        }, {
+            ...
+        }]
+}
+```
+
+## kai_unsubscribe
+Subscriptions are cancelled with a regular RPC call with `kai_unsubscribe` as method and the subscription id as first parameter. It returns a bool indicating if the subscription was cancelled successful.
+#### REQUEST PARAMS
+`SUBSCRIPTION ID` _[required]_
+##### Example
+```
+>wscat -c wss://ws.kardiachain.io
+
+>{"jsonrpc":"2.0", "id": 1, "method": "kai_unsubscribe", "params": ["0x9cef478923ff08bf67fde6c64013158d"]}
+```
+#### RESPONSE
+##### RESULT FIELDS
+`UNSUBSCRIBED FLAG` - true if the subscription was cancelled successful.
+##### BODY
+```
+{
+    "id": 1, 
+    "jsonrpc": "2.0", 
+    "result": true
+}
+```
