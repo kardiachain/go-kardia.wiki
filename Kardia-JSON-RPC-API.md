@@ -1,5 +1,6 @@
 - [JSON RPC API](#json-rpc-api)
     - [JavaScript API](#javascript-api)
+    - [Golang API](#golang-api)
     - [JSON-RPC Endpoint](#json-rpc-endpoint)
     - [JSON-RPC support](#json-rpc-support)
     - [Curl Examples Explained](#curl-examples-explained)
@@ -11,6 +12,10 @@
 ## JavaScript API
 
 To talk to an Kardia node from inside a JavaScript application use the [Kardia Javascript SDK](https://github.com/kardiachain/kardia-js-sdk) library, which gives a convenient interface for the RPC methods.
+
+## Golang API
+
+We also provide a [Go KaiClient](https://github.com/kardiachain/go-kaiclient) to interact with these RPC methods using Go.
 
 ## JSON-RPC Endpoint
 
