@@ -61,6 +61,7 @@ The examples also do not include the URL/IP & port combination which must be the
 * [kai_getLogs](#kai_getLogs)
 * [kai_validator](#kai_validator)
 * [kai_validators](#kai_validators)
+* [kai_gasPrice](#kai_gasPrice)
 * [tx_sendRawTransaction](#tx_sendRawTransaction)
 * [tx_pendingTransactions](#tx_pendingTransactions)
 * [tx_getTransaction](#tx_getTransaction)
@@ -930,6 +931,37 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
     },
     ...
   ]
+}
+```
+
+***
+
+#### kai_gasPrice
+Returns the current gas price in HYDRO.
+
+##### Parameters
+none
+
+##### Returns
+`String` - string of the current gas price in HYDRO.
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://rpc.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_gasPrice",
+    "params": [],
+    "id": 1
+}'
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "1000000000"
 }
 ```
 
