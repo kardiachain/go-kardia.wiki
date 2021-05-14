@@ -1,11 +1,11 @@
 - [JSON RPC API](#json-rpc-api)
-    - [JavaScript API](#javascript-api)
-    - [Golang API](#golang-api)
-    - [JSON-RPC Endpoint](#json-rpc-endpoint)
-    - [JSON-RPC support](#json-rpc-support)
-    - [Curl Examples Explained](#curl-examples-explained)
-    - [JSON-RPC methods](#json-rpc-methods)
-    - [JSON RPC API Reference](#json-rpc-api-reference)
+  - [JavaScript API](#javascript-api)
+  - [Golang API](#golang-api)
+  - [JSON-RPC Endpoint](#json-rpc-endpoint)
+  - [JSON-RPC support](#json-rpc-support)
+  - [Curl Examples Explained](#curl-examples-explained)
+  - [JSON-RPC methods](#json-rpc-methods)
+  - [JSON RPC API Reference](#json-rpc-api-reference)
 
 # JSON RPC API
 
@@ -62,10 +62,14 @@ The examples also do not include the URL/IP & port combination which must be the
 * [kai_validator](#kai_validator)
 * [kai_validators](#kai_validators)
 * [kai_gasPrice](#kai_gasPrice)
+* [kai_getCommit](#kai_getCommit)
+* [kai_getValidatorSet](#kai_getValidatorSet)
+* [kai_getProof](#kai_getProof)
 * [tx_sendRawTransaction](#tx_sendRawTransaction)
 * [tx_pendingTransactions](#tx_pendingTransactions)
 * [tx_getTransaction](#tx_getTransaction)
 * [tx_getTransactionReceipt](#tx_getTransactionReceipt)
+* [tx_getTransactionCount](#tx_getTransactionCount)
 * [account_balance](#account_balance)
 * [account_nonce](#account_nonce)
 * [account_getCode](#account_getCode)
@@ -679,15 +683,15 @@ Polling method for a filter, which returns an array of logs which occurred since
 
 - For filters created with `kai_newBlockFilter` the return are block hashes (`DATA`, 32 Bytes), e.g. `["0x3454645634534..."]`.
 - For filters created with `kai_newFilter` logs are objects with following params:
-  * `logIndex`: `QUANTITY` - integer of the log index position in the block. `null` when its pending log.
-  * `transactionIndex`: `QUANTITY` - integer of the transactions index position log was created from. `null` when its pending log.
-  * `transactionHash`: `DATA`, 32 Bytes - hash of the transactions this log was created from. `null` when its pending log.
-  * `blockHash`: `DATA`, 32 Bytes - hash of the block where this log was in. null when its pending. `null` when its pending log.
-  * `blockNumber`: `QUANTITY` - the block number where this log was in. null when its pending. `null` when its pending log.
-  * `address`: `DATA`, 20 Bytes - address from which this log originated.
-  * `data`: `DATA` - contains one or more 32 Bytes non-indexed arguments of the log.
-  * `topics`: `Array of DATA` - Array of 0 to 4 32 Bytes `DATA` of indexed log arguments. (In solidity: The first topic is the hash of the signature of the event (e.g. `Deposit(address,bytes32,uint256)`), except you declared the event with the `anonymous` specifier.)
-  * `removed`: `TAG` - `true` when the log was removed, due to a chain reorganization. `false` if its a valid log.
+    * `logIndex`: `QUANTITY` - integer of the log index position in the block. `null` when its pending log.
+    * `transactionIndex`: `QUANTITY` - integer of the transactions index position log was created from. `null` when its pending log.
+    * `transactionHash`: `DATA`, 32 Bytes - hash of the transactions this log was created from. `null` when its pending log.
+    * `blockHash`: `DATA`, 32 Bytes - hash of the block where this log was in. null when its pending. `null` when its pending log.
+    * `blockNumber`: `QUANTITY` - the block number where this log was in. null when its pending. `null` when its pending log.
+    * `address`: `DATA`, 20 Bytes - address from which this log originated.
+    * `data`: `DATA` - contains one or more 32 Bytes non-indexed arguments of the log.
+    * `topics`: `Array of DATA` - Array of 0 to 4 32 Bytes `DATA` of indexed log arguments. (In solidity: The first topic is the hash of the signature of the event (e.g. `Deposit(address,bytes32,uint256)`), except you declared the event with the `anonymous` specifier.)
+    * `removed`: `TAG` - `true` when the log was removed, due to a chain reorganization. `false` if its a valid log.
 
 ##### Example
 ```js
@@ -940,7 +944,7 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
 Returns the current gas price in HYDRO.
 
 ##### Parameters
-none
+1. `Boolean` - `true` will return a detailed list of delegators who delegate to this validator, otherwise `false`.
 
 ##### Returns
 `String` - string of the current gas price in HYDRO.
@@ -967,6 +971,219 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
 
 ***
 
+#### kai_getCommit
+Returns the validators' commits of a block by its height.
+
+##### Parameters
+1. `QUANTITY|TAG` - integer of a block height, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
+
+```js
+params: [
+    "latest"
+]
+```
+
+##### Returns
+`Object` - A block commits object, or `null` when no commit with this block was found.
+- `block_id`: `Object` - blockID of this block
+  - `hash`: `DATA`, 32 Bytes - hash of this block
+  - `parts`: `Object` - block parts details of this block
+    - `total`: `QUANTITY` - total number of block parts belong to this block
+    - `hash`: `DATA`, 32 Bytes - hash of block parts
+- `signatures`: `Array` - list of validators' signatures
+  - `block_id_flag`: `QUANTITY` -
+  - `validator_address`: `DATA`, 20 bytes - address of this validator.
+  - `timestamp`: `DATA` - 
+  - `signature`: `DATA` -
+- `height`: `QUANTITY` - block height
+- `round`: `QUANTITY` - the final round of which this block is finalized
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://rpc.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_getCommit",
+    "params": [5],
+    "id": 1
+}'
+
+// Result
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "block_id": {
+      "hash": "0x7910b433e6f4f60788552efae1f61c59e09cf20d2f69d70217b7cd1e9bc11255",
+      "parts": {
+        "total": 1,
+        "hash": "0xc255dd43d2495e6a9e87375d82afc715f0cb03de65e81004c7bf4b7494e2b9b4"
+      }
+    },
+    "signatures": [
+      {
+        "block_id_flag": 2,
+        "validator_address": "0x7cefc13b6e2aedeedfb7cb6c32457240746baee5",
+        "timestamp": "2021-05-14T11:19:35.686463493Z",
+        "signature": "oIpicG3JSTWeDq3e0AFytC3TtrMkoErex3cCYMeMzq19aA0+aZIUXKlgajn9cAEnb+8lnWe177g2M1PAZPhw+QA="
+      },
+      {
+        "block_id_flag": 2,
+        "validator_address": "0xc1fe56e3f58d3244f606306611a5d10c8333f1f6",
+        "timestamp": "2021-05-14T11:19:35.748338171Z",
+        "signature": "/2K0OodTovT0VgC90B8tTTwixzE+io4PJhav/Sca2YVKs03BzqR/36WurMRD70biEeTwAG/bAZIcojCVxhft+AA="
+      }
+    ],
+    "height": 5,
+    "round": 1
+  }
+}
+```
+
+***
+
+#### kai_getValidatorSet
+Returns the validators set of a block by its height.
+
+##### Parameters
+1. `QUANTITY|TAG` - integer of a block height, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
+
+```js
+params: [
+    "latest"
+]
+```
+
+##### Returns
+`Object` - A block commits object, or `null` when no commit with this block was found.
+- `validators`: `Array of Object` - details of the validators in set of this block
+  - `address`: `DATA`, 20 bytes - address of this validator.
+  - `votingPower`: `QUANTITY` - 
+  - `proposerPriority`: `QUANTITY` - 
+- `proposer`: `Object` - details of the proposer of this block
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://rpc.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_getValidatorSet",
+    "params": [5],
+    "id": 1
+}'
+
+// Result
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "validators": [
+      {
+        "address": "0x7cefc13b6e2aedeedfb7cb6c32457240746baee5",
+        "votingPower": 1250000000000000,
+        "proposerPriority": -1250000000000000
+      },
+      {
+        "address": "0xc1fe56e3f58d3244f606306611a5d10c8333f1f6",
+        "votingPower": 1250000000000000,
+        "proposerPriority": -1250000000000000
+      },
+      {
+        "address": "0xff3dac4f04ddbd24de5d6039f90596f0a8bb08fd",
+        "votingPower": 1250000000000000,
+        "proposerPriority": 2500000000000000
+      }
+    ],
+    "proposer": {
+      "address": "0xc1fe56e3f58d3244f606306611a5d10c8333f1f6",
+      "votingPower": 1250000000000000,
+      "proposerPriority": -1250000000000000
+    }
+  }
+}
+```
+
+***
+
+#### kai_getProof
+Returns the validators' commits of a block by its height.
+
+##### Parameters
+1. `QUANTITY|TAG` - integer of a block height, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
+2.
+3.
+
+```js
+params: [
+    "latest"
+]
+```
+
+##### Returns
+`Object` - A block commits object, or `null` when no commit with this block was found.
+- `block_id`: `Object` - blockID of this block
+  - `hash`: `DATA`, 32 Bytes - hash of this block
+  - `parts`: `Object` - block parts details of this block
+    - `total`: `QUANTITY` - total number of block parts belong to this block
+    - `hash`: `DATA`, 32 Bytes - hash of block parts
+- `signatures`: `Array` - list of validators' signatures
+  - `block_id_flag`: `QUANTITY` -
+  - `validator_address`: `DATA`, 20 bytes - address of this validator.
+  - `timestamp`: `DATA` -
+  - `signature`: `DATA` -
+- `height`: `QUANTITY` - block height
+- `round`: `QUANTITY` - the final round of which this block is finalized
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://rpc.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_getProof",
+    "params": [5],
+    "id": 1
+}'
+
+// Result
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "block_id": {
+      "hash": "0x7910b433e6f4f60788552efae1f61c59e09cf20d2f69d70217b7cd1e9bc11255",
+      "parts": {
+        "total": 1,
+        "hash": "0xc255dd43d2495e6a9e87375d82afc715f0cb03de65e81004c7bf4b7494e2b9b4"
+      }
+    },
+    "signatures": [
+      {
+        "block_id_flag": 2,
+        "validator_address": "0x7cefc13b6e2aedeedfb7cb6c32457240746baee5",
+        "timestamp": "2021-05-14T11:19:35.686463493Z",
+        "signature": "oIpicG3JSTWeDq3e0AFytC3TtrMkoErex3cCYMeMzq19aA0+aZIUXKlgajn9cAEnb+8lnWe177g2M1PAZPhw+QA="
+      },
+      {
+        "block_id_flag": 2,
+        "validator_address": "0xc1fe56e3f58d3244f606306611a5d10c8333f1f6",
+        "timestamp": "2021-05-14T11:19:35.748338171Z",
+        "signature": "/2K0OodTovT0VgC90B8tTTwixzE+io4PJhav/Sca2YVKs03BzqR/36WurMRD70biEeTwAG/bAZIcojCVxhft+AA="
+      }
+    ],
+    "height": 5,
+    "round": 1
+  }
+}
+```
+
+***
+
 #### <a name="tx_sendRawTransaction"></a> tx_sendRawTransaction
 
 Creates new message call transaction, or a contract creation for signed transactions.
@@ -981,7 +1198,7 @@ params: ["0xf8908001832dc6c09400000000000000000000000000000000000013378c01f04ef1
 ##### Returns
 `DATA`, 32 Bytes - the transaction hash, or the zero hash if the transaction is not yet available, or error returned.
 
-Use [kai_getTransactionReceipt](#kai_gettransactionreceipt) to get the contract address, after the transaction was mined, when you created a contract.
+Use [tx_getTransactionReceipt](#tx_gettransactionreceipt) to get the contract address, after the transaction was mined, when you created a contract.
 
 ##### Example
 ```js
