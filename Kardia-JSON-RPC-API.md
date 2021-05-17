@@ -69,7 +69,6 @@ The examples also do not include the URL/IP & port combination which must be the
 * [tx_pendingTransactions](#tx_pendingTransactions)
 * [tx_getTransaction](#tx_getTransaction)
 * [tx_getTransactionReceipt](#tx_getTransactionReceipt)
-* [tx_getTransactionCount](#tx_getTransactionCount)
 * [account_balance](#account_balance)
 * [account_nonce](#account_nonce)
 * [account_nonceAtHeight](#account_nonceAtHeight)
