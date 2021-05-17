@@ -72,6 +72,7 @@ The examples also do not include the URL/IP & port combination which must be the
 * [tx_getTransactionCount](#tx_getTransactionCount)
 * [account_balance](#account_balance)
 * [account_nonce](#account_nonce)
+* [account_nonceAtHeight](#account_nonceAtHeight)
 * [account_getCode](#account_getCode)
 * [account_getStorageAt](#account_getStorageAt)
 
@@ -1060,8 +1061,8 @@ params: [
 `Object` - A block commits object, or `null` when no commit with this block was found.
 - `validators`: `Array of Object` - details of the validators in set of this block
   - `address`: `DATA`, 20 bytes - address of this validator.
-  - `votingPower`: `QUANTITY` - 
-  - `proposerPriority`: `QUANTITY` - 
+  - `votingPower`: `QUANTITY` - voting power of validator at this block
+  - `proposerPriority`: `QUANTITY` - a number which indicates which validator will propose the next block.
 - `proposer`: `Object` - details of the proposer of this block
 
 ##### Example
@@ -1110,44 +1111,52 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
 ***
 
 #### kai_getProof
-Returns the validators' commits of a block by its height.
+Returns the merkle-proof for a given address and optionally some storage keys.
 
 ##### Parameters
-1. `QUANTITY|TAG` - integer of a block height, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
-2.
-3.
+1. `DATA`, 20 Bytes - the address we want to proof
+2. `Array` - storage keys of this address
+3. `QUANTITY|TAG` - integer of a block height, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
 
 ```js
-params: [
+"params": [
+    "0x0000000000000000000000000000000000001337",
+    [
+        "0x0000000000000000000000000000000000000000000000000000000000000001"
+    ],
     "latest"
 ]
 ```
 
 ##### Returns
-`Object` - A block commits object, or `null` when no commit with this block was found.
-- `block_id`: `Object` - blockID of this block
-  - `hash`: `DATA`, 32 Bytes - hash of this block
-  - `parts`: `Object` - block parts details of this block
-    - `total`: `QUANTITY` - total number of block parts belong to this block
-    - `hash`: `DATA`, 32 Bytes - hash of block parts
-- `signatures`: `Array` - list of validators' signatures
-  - `block_id_flag`: `QUANTITY` -
-  - `validator_address`: `DATA`, 20 bytes - address of this validator.
-  - `timestamp`: `DATA` -
-  - `signature`: `DATA` -
-- `height`: `QUANTITY` - block height
-- `round`: `QUANTITY` - the final round of which this block is finalized
+`Object` - An account proof details, including values of some storage keys as requested
+- `address`: ``DATA`, 32 Bytes - 
+- `accountProof`: `Array` - Array of rlp-serialized MerkleTree-Nodes, starting with the stateRoot-Node, following the path of the SHA3 (address) as key
+- `balance`: `QUANTITY` - the balance of the account. See [account_balance](#account_balance)
+- `codeHash`: `DATA`, 32 Bytes - hash of the code of the account. For a simple Account without code it will return `"0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"`
+- `nonce`: `QUANTITY` - nonce of the account. See [account_nonce](#account_nonce)
+- `storageHash`: `DATA`, 32 Bytes - SHA3 of the StorageRoot. All storage will deliver a MerkleProof starting with this rootHash
+- `storageProof`: `Array of Object` - Array of storage-entries as requested. Each entry is a object with these properties:
+  - `key`: `QUANTITY` - the requested storage key
+  - `value`: `QUANTITY`, - the storage value
+  - `proof`: `ARRAY` - Array of rlp-serialized MerkleTree-Nodes, starting with the storageHash-Node, following the path of the SHA3 (key) as path
 
 ##### Example
 ```js
 // Request
-curl --location --request POST 'https://rpc.kardiachain.io/' \
---header "Content-Type: application/json" \
+curl --location --request GET 'https://rpc.kardiachain.io/' \
+--header 'Content-Type: application/json' \
 --data-raw '{
-    "jsonrpc": "2.0",
-    "method": "kai_getProof",
-    "params": [5],
-    "id": 1
+  "jsonrpc": "2.0",
+  "method": "kai_getProof",
+  "params": [
+    "0x0000000000000000000000000000000000001337",
+    [
+      "0x0000000000000000000000000000000000000000000000000000000000000001"
+    ],
+    "latest"
+  ],
+  "id": 1
 }'
 
 // Result
@@ -1155,29 +1164,28 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
   "jsonrpc": "2.0",
   "id": 1,
   "result": {
-    "block_id": {
-      "hash": "0x7910b433e6f4f60788552efae1f61c59e09cf20d2f69d70217b7cd1e9bc11255",
-      "parts": {
-        "total": 1,
-        "hash": "0xc255dd43d2495e6a9e87375d82afc715f0cb03de65e81004c7bf4b7494e2b9b4"
-      }
-    },
-    "signatures": [
-      {
-        "block_id_flag": 2,
-        "validator_address": "0x7cefc13b6e2aedeedfb7cb6c32457240746baee5",
-        "timestamp": "2021-05-14T11:19:35.686463493Z",
-        "signature": "oIpicG3JSTWeDq3e0AFytC3TtrMkoErex3cCYMeMzq19aA0+aZIUXKlgajn9cAEnb+8lnWe177g2M1PAZPhw+QA="
-      },
-      {
-        "block_id_flag": 2,
-        "validator_address": "0xc1fe56e3f58d3244f606306611a5d10c8333f1f6",
-        "timestamp": "2021-05-14T11:19:35.748338171Z",
-        "signature": "/2K0OodTovT0VgC90B8tTTwixzE+io4PJhav/Sca2YVKs03BzqR/36WurMRD70biEeTwAG/bAZIcojCVxhft+AA="
-      }
+    "address": "0x0000000000000000000000000000000000001337",
+    "accountProof": [
+      "0xf90211a0433f65bef68a952a472bb031b4fe2d7d76dd41ceb629085bf60ccac09967cd7da063b083ad58fe9cadcf4c2afaf40330b0ba663bd2796f42340c14ed78830b5b6ea0bba413a8a5c90680da884ad08dcf23c7fe92eadb6fcd88d89c343f01305e300ea01ecc781cce5c63cb2bbb1360e182a9c5c83878eeb48bca4c19ba47ca2e837e9ea02412181790f7eb32b4b02a05d9dfb79863bc6f86925eab0f5f8d5405eff6e56da041aa5219a66419dfe37737fade86cdbe67cc1d0cdbb709559d7d03dd82d0a90ea03fdb6b9266301b77d23d4b471bf0a479b93e03d09cf27fe2efd7327a8f9f6e95a0c4b012ae402df58eed5d83c5fb7f7ef246a5dd5fdc91f710c84a0148f8e0060aa04957b74e501a4976725fd74978abab861b6fb18ddd32a7face9ad5af9cee380fa072dc1d30cb07a5cfe895cc33f3ecf1d75944846e29584d965ba871c658fc3cdda09eda28e41705689309a6063652d5f45d8db423527b984d893088f96d7a72f09ca0a03271578f465fe2d869424932e058370760b13747b19e52eb860ce501c58ceda07728c1069e94794d73c959aca8fdfc3a0d6ef19efe6f14633d0126094c44c08aa021ccae8e87cbab291593056f55306ec22d9edbd990b2fde38859126dc339b6aba0e35502efe94457ef664cbae18c9e7be2bc04687bd748d0666a83535d90f30d97a02b96bee24c66df0c037300b806b097a4bab6628103899184d74a6c52473cc07c80",
+      "0xf901f1a05c3135cf22d12717397cb97886d623e6cb57f5a15cd0f1f01b807b73fcdecfcaa0a209c55157bf4cc94d082fe2b7dea09043aff19a006e1b10695cca7405d4c0baa0702d169550c8a1bc58afc9eba914eede14025ec74aa8bfe43feadb8d9285aef1a0290e09533be7e9c408f88b7958a91aa678fe4db592d95ed50d780947d3830857a0f0258cd99a8bd803296ca9dcccaa68069008704204abdfe5caa656cfa2da59dea0eb228408157b9fbb42c9aca9781af40c28e990e439b37c7993a9fe25a48b2d8680a0a8a5924f6f6c27e172fb909df1234ef9acb6e49ab276896b1f80a6429f2221b1a036b8756b367e0c85d4383a60cddef6cd1a40ed1e8f126804c48b33fc767f9877a0151120aa2f2a09c7d213d25300ebef5d877cf94c414950b02151e877d395bcc3a0234f4ab9c133ba15c7fa880a2f8bc7140bbaba2fceac655e54537235be0a38d4a0daecfa41d7ecfb10a796d09b65dd88d03270b0510e08ca516fe5e8aa3388b4e1a0d4c21f6791c04a49dcda92ec1d8fe7db4956e24cc1145a27efaf7d988f201f5ba0cf06f3b18953195fdaa01d8a6553d784e67efe5e5ab0d66aad51b46319ec64f9a069be99df13831ef4550647740405fc1e9f05877744d9a8fa97ab69b1dba49f3fa00a08ab0c4adda9f3ede4f9eb43f72edf92cb14bb9a63cb9a61b51dcd71671b2580",
+      "0xf891a05673006d9ac141a50ae5cad1f5fd36016383ac1c6bf60b598ee310e1e0886a8580a065ff8b75cc9d951fc758757a0b31fd3e941a897cc1eb4a959b46b1adcc8c2d878080808080808080a06afecf8145c545c9285489a53028f426f0f8b203b2060cfe94544890281a65c8808080a08b3345d33a1e0c49070b28d7f7dec4c21b03707b475080b969eb8fe0b34d872380",
+      "0xf8719f36533211b5c8c15a7361280857dba650d7a6c1f4782ce3b107237c19a54914b84ff84d07890b9a6b8b0b5d5fed3fa04f1b41a596c0e4bfffbd315efdb567cb31aae37420444f3803baefe57d58d230a033918cc08463654f3e8b71f958769b1cc2bbf1673835126963bfe41fbd1f8bbe"
     ],
-    "height": 5,
-    "round": 1
+    "balance": 214041324996081478975,
+    "codeHash": "0x33918cc08463654f3e8b71f958769b1cc2bbf1673835126963bfe41fbd1f8bbe",
+    "nonce": 7,
+    "storageHash": "0x4f1b41a596c0e4bfffbd315efdb567cb31aae37420444f3803baefe57d58d230",
+    "storageProof": [
+      {
+        "key": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "value": 10000000000,
+        "proof": [
+          "0xf901f1a045cc003eb8c76ce873f640000d6ed1ebb264fd1c6cdf8f74602e2afe6e6504b7a07dedec64117d65ba6f79dc0ab220046b8ee3bf7ecb0628ff83ae12c0e0e64bdba07a4c592fa7de5ccc9936ed18e039b39a346995a935f99d23d13dba1cc9ae65bea0b83265bab63de4a813c575bb37ce9663f68f1127e21ba764c9c5adb3f4a57ca9a0aa7e1ebec86dce57f74ed419d3605e7aa5088289f1694e8c6b532029be3a5f4ca0b5e95c5e883542f408efa4f97af50316b54feb0e1750ded5c4dd0cf0756c7ef0a08be881bc09bbd84a922bd77cc5ca8710bb7e9cbaf7d5fd6f2a1aba3db8bd94c980a071812be7a194b4ee4c32e0a4e1dab325701bb4ea85222de0f13e59394d9a60ada0ac287dadb9f2070a53b759f99b44364c04a1113d4a619017725242ea47d6d49ba030984f929f0bdfdb9e13f5a33faa6562520a4d22623e6e49f9df48aad7bad0bfa060ee3fdd43ab949a64bedab2c6ff5fc7988b6703d87af3f8f04ec1debe96887aa01ac2be79bfeba88a695bc3ba7318321a02747493de4f4bc9951b15e499375e0fa03726e57c74dc7952ef01c7f26250e5156aef517a0f00546a255960be5f245242a0709ff9c335dcd69a6236d9b28a323d251ca6a1423cd4b54fd59c9787a06cc39ea08c48ea92cdc5d892fc897ddfff55e52f8e1b6ebfb9cf31f38c1a96b9427fc5ac80",
+          "0xf89180a06579ec76ec26eb9a3aae2a7153b653414079e81c33996ae330204a9f26470639a00c20a519fbc246729042576a5e11ae0d828cf2c7434f6b9d51c60c462512815180808080a0ab2432609effc68e3eac34e4871baa1fc3dd58fcc3f3efb8593e24f3b3e5793a808080a0d54cd94a2c7763ee6b31e845ae761a934b4b381e52c5adbc888e5b6a31b3315d8080808080",
+          "0xe8a0200e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf6868502540be400"
+        ]
+      }
+    ]
   }
 }
 ```
@@ -1451,6 +1459,48 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
     "method": "account_nonce",
     "params": [
       "0xf64C35a3d5340B8493cE4CD988B3c1e890B2bD68"
+    ],
+    "id": 1
+}'
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": 3390
+}
+```
+
+***
+
+#### account_nonceAtHeight
+Return the address's nonce at a specific block height.
+
+##### Parameters
+1. `DATA`, 20 Bytes - address to check for balance.
+2. `QUANTITY|TAG` - integer of a block number, or the string `"earliest"`, `"latest"` or `"pending"`, as in the [default block parameter](#the-default-block-parameter).
+
+```js
+params: [
+    "0xf64C35a3d5340B8493cE4CD988B3c1e890B2bD68",
+    "latest"
+]
+```
+
+##### Returns
+`QUANTITY` - Return the address's nonce at this specific block height.
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://rpc.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "account_nonceAtHeight",
+    "params": [
+      "0xf64C35a3d5340B8493cE4CD988B3c1e890B2bD68",
+      "latest"
     ],
     "id": 1
 }'
