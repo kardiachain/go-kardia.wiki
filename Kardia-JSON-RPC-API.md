@@ -944,7 +944,6 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
 Returns the current gas price in HYDRO.
 
 ##### Parameters
-1. `Boolean` - `true` will return a detailed list of delegators who delegate to this validator, otherwise `false`.
 
 ##### Returns
 `String` - string of the current gas price in HYDRO.
