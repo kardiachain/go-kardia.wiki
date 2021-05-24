@@ -991,9 +991,9 @@ params: [
     - `hash`: `DATA`, 32 Bytes - hash of block parts
 - `signatures`: `Array` - list of validators' signatures
   - `block_id_flag`: `QUANTITY` -
-  - `validator_address`: `DATA`, 20 bytes - address of this validator.
-  - `timestamp`: `DATA` - 
-  - `signature`: `DATA` -
+  - `validator_address`: `DATA`, 20 bytes - address of this validator
+  - `timestamp`: `DATA` - timestamp when this validator commit for this block
+  - `signature`: `DATA` - hex form of the signature for validating
 - `height`: `QUANTITY` - block height
 - `round`: `QUANTITY` - the final round of which this block is finalized
 
