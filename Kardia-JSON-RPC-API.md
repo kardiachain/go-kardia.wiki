@@ -1651,27 +1651,27 @@ Creates a new subscription over particular events. The node will return a subscr
   "jsonrpc": "2.0",
   "method": "kai_subscription",
   "params": {
-    "subscription": "0x704c16e50d85e133fd16e468d76b86d9",
+    "subscription": "0xe16adeb6aeb529071adb92190bd3a8c4",
     "result": {
-      "height": 1425113,
-      "time": "2021-03-23T08:19:52.721092964Z",
-      "num_txs": 0,
-      "gasLimit": 200000000,
-      "last_block_id": {
-        "hash": "0xc6e21a187355a65f0d3c717f0e22418e64a5dece696c85e4654c1e68e9ad30bb",
+      "height": 721956,
+      "time": "2021-06-07T06:56:52.681398155Z",
+      "numTxs": 0,
+      "gasLimit": 150000000,
+      "lastBlockID": {
+        "hash": "0xf2205d5eaefaef4135f923c5ca7554353f3dd4c97d8b18df7b2577788ee7a481",
         "parts": {
           "total": 1,
-          "hash": "0x57c768e588f9657081f98306efadc5cd90fb2afd791c41d02cbd0f06d245d418"
+          "hash": "0x64a494cdc0e1cfaf2ec46739dc2b2ff1ce00cdc31b81879035ce73e3c25cdd1b"
         }
       },
-      "proposer": "0x0e1a0310c5423674d471ba0978ff9bb14b283985",
-      "last_commit_hash": "0x5485f84e6be1d78f1692abbf83b4faa7931a2ba0b0c2d02f53b35a18fd247906",
-      "data_hash": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
-      "validators_hash": "0x59ca23fa89015dac5f56ed9a5d7b099cf1b68ffac346304a6b60792725521751",
-      "next_validators_hash": "0x59ca23fa89015dac5f56ed9a5d7b099cf1b68ffac346304a6b60792725521751",
-      "consensus_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
-      "app_hash": "0x07472e4796038a3c0e4adb4ff11126d63d7fcbb069e40a17989fd1fb6b59e496",
-      "evidence_hash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      "proposerAddress": "0x31e865160c245b378fe46d6b410da53168d6c1b0",
+      "commitHash": "0x5ce2f2ab982ce360885e0e955028d1ca2e3e6a179e4f68064d77fb69725624ac",
+      "dataHash": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+      "validatorHash": "0x89fc1c72329bb9777d3c45e84a2038a040141c0ee3ae85bad96f0a9351c3b468",
+      "nextValidatorHash": "0x89fc1c72329bb9777d3c45e84a2038a040141c0ee3ae85bad96f0a9351c3b468",
+      "consensusHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "appHash": "0x51145eae50bddfbce844c679fe96a8c9fb30159b2d3e43a5cff150b54f0d8e0a",
+      "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
     }
   }
 }
