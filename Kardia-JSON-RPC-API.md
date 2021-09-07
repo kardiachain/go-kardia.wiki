@@ -1,11 +1,11 @@
 - [JSON RPC API](#json-rpc-api)
-  - [JavaScript API](#javascript-api)
-  - [Golang API](#golang-api)
-  - [JSON-RPC Endpoint](#json-rpc-endpoint)
-  - [JSON-RPC support](#json-rpc-support)
-  - [Curl Examples Explained](#curl-examples-explained)
-  - [JSON-RPC methods](#json-rpc-methods)
-  - [JSON RPC API Reference](#json-rpc-api-reference)
+    - [JavaScript API](#javascript-api)
+    - [Golang API](#golang-api)
+    - [JSON-RPC Endpoint](#json-rpc-endpoint)
+    - [JSON-RPC support](#json-rpc-support)
+    - [Curl Examples Explained](#curl-examples-explained)
+    - [JSON-RPC methods](#json-rpc-methods)
+    - [JSON RPC API Reference](#json-rpc-api-reference)
 
 # JSON RPC API
 
@@ -53,6 +53,7 @@ The examples also do not include the URL/IP & port combination which must be the
 * [kai_getBlockHeaderByNumber](#kai_getBlockHeaderByNumber)
 * [kai_getBlockHeaderByHash](#kai_getBlockHeaderByHash)
 * [kai_kardiaCall](#kai_kardiaCall)
+* [kai_estimateGas](#kai_estimateGas)
 * [kai_newFilter](#kai_newFilter)
 * [kai_newBlockFilter](#kai_newBlockFilter)
 * [kai_uninstallFilter](#kai_uninstallFilter)
@@ -530,6 +531,47 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
 
 ***
 
+#### kai_estimateGas
+Generates and returns an estimate of how much gas is necessary to allow the transaction to complete. The transaction will not be added to the blockchain. Note that the estimate may be significantly more than the amount of gas actually used by the transaction, for a variety of reasons including EVM mechanics and node performance.
+
+##### Parameters
+See [kai_kardiaCall](#kai_kardiaCall) parameters, expect that all properties are optional. If no gas limit is specified geth uses the block gas limit from the pending block as an upper bound. As a result the returned estimate might not be enough to executed the call/transaction when the amount of gas is higher than the pending block gas limit.
+
+##### Returns
+`QUANTITY` - the amount of gas used.
+
+##### Example
+```js
+// Request
+curl --location --request POST 'https://rpc.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "kai_estimateGas",
+    "params": [
+        {
+            "data": "0x1904bb2e000000000000000000000000FBD5e2aFB7C0a7862b06964e29E676bf02183256",
+            "from": "0x",
+            "gas": 900000,
+            "gasPrice": 1,
+            "to": "0x0000000000000000000000000000000000001337",
+            "value": 0
+        },
+        "latest"
+    ],
+    "id": 1
+}'
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": 32028
+}
+```
+
+***
+
 #### kai_newFilter
 Creates a filter object, based on filter options, to notify when the state changes (logs).
 To check if the state has changed, call [kai_getFilterChanges](#kai_getFilterChanges).
@@ -985,15 +1027,15 @@ params: [
 ##### Returns
 `Object` - A block commits object, or `null` when no commit with this block was found.
 - `block_id`: `Object` - blockID of this block
-  - `hash`: `DATA`, 32 Bytes - hash of this block
-  - `parts`: `Object` - block parts details of this block
-    - `total`: `QUANTITY` - total number of block parts belong to this block
-    - `hash`: `DATA`, 32 Bytes - hash of block parts
+    - `hash`: `DATA`, 32 Bytes - hash of this block
+    - `parts`: `Object` - block parts details of this block
+        - `total`: `QUANTITY` - total number of block parts belong to this block
+        - `hash`: `DATA`, 32 Bytes - hash of block parts
 - `signatures`: `Array` - list of validators' signatures
-  - `block_id_flag`: `QUANTITY` -
-  - `validator_address`: `DATA`, 20 bytes - address of this validator
-  - `timestamp`: `DATA` - timestamp when this validator commit for this block
-  - `signature`: `DATA` - hex form of the signature for validating
+    - `block_id_flag`: `QUANTITY` -
+    - `validator_address`: `DATA`, 20 bytes - address of this validator
+    - `timestamp`: `DATA` - timestamp when this validator commit for this block
+    - `signature`: `DATA` - hex form of the signature for validating
 - `height`: `QUANTITY` - block height
 - `round`: `QUANTITY` - the final round of which this block is finalized
 
@@ -1058,9 +1100,9 @@ params: [
 ##### Returns
 `Object` - A block commits object, or `null` when no commit with this block was found.
 - `validators`: `Array of Object` - details of the validators in set of this block
-  - `address`: `DATA`, 20 bytes - address of this validator.
-  - `votingPower`: `QUANTITY` - voting power of validator at this block
-  - `proposerPriority`: `QUANTITY` - a number which indicates which validator will propose the next block.
+    - `address`: `DATA`, 20 bytes - address of this validator.
+    - `votingPower`: `QUANTITY` - voting power of validator at this block
+    - `proposerPriority`: `QUANTITY` - a number which indicates which validator will propose the next block.
 - `proposer`: `Object` - details of the proposer of this block
 
 ##### Example
@@ -1128,16 +1170,16 @@ Returns the merkle-proof for a given address and optionally some storage keys.
 
 ##### Returns
 `Object` - An account proof details, including values of some storage keys as requested
-- `address`: ``DATA`, 32 Bytes - 
+- `address`: ``DATA`, 32 Bytes -
 - `accountProof`: `Array` - Array of rlp-serialized MerkleTree-Nodes, starting with the stateRoot-Node, following the path of the SHA3 (address) as key
 - `balance`: `QUANTITY` - the balance of the account. See [account_balance](#account_balance)
 - `codeHash`: `DATA`, 32 Bytes - hash of the code of the account. For a simple Account without code it will return `"0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"`
 - `nonce`: `QUANTITY` - nonce of the account. See [account_nonce](#account_nonce)
 - `storageHash`: `DATA`, 32 Bytes - SHA3 of the StorageRoot. All storage will deliver a MerkleProof starting with this rootHash
 - `storageProof`: `Array of Object` - Array of storage-entries as requested. Each entry is a object with these properties:
-  - `key`: `QUANTITY` - the requested storage key
-  - `value`: `QUANTITY`, - the storage value
-  - `proof`: `ARRAY` - Array of rlp-serialized MerkleTree-Nodes, starting with the storageHash-Node, following the path of the SHA3 (key) as path
+    - `key`: `QUANTITY` - the requested storage key
+    - `value`: `QUANTITY`, - the storage value
+    - `proof`: `ARRAY` - Array of rlp-serialized MerkleTree-Nodes, starting with the storageHash-Node, following the path of the SHA3 (key) as path
 
 ##### Example
 ```js
