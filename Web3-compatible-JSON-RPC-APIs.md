@@ -373,7 +373,7 @@ Returns code at a given address.
 
 ##### Parameters
 
-1. `DATA`, 20 Bytes - address to check for balance.
+1. `DATA`, 20 Bytes - address to check for code.
 2. `QUANTITY|TAG` - integer block number, or the string `"latest"`, `"earliest"` or `"pending"`, see the [default block parameter](#the-default-block-parameter).
 
 ```js
@@ -408,6 +408,55 @@ curl --location --request POST 'https://rpc.kardiachain.io/' \
     "jsonrpc":"2.0",
     "id":1,
     "result": "0x600160008035811a818181146012578301005b601b6001356025565b8060005260206000f25b600060078202905091905056"
+}
+```
+
+---
+
+#### eth_getCode
+
+Returns the value from a storage position at a given address.
+
+##### Parameters
+
+1. `DATA`, 20 Bytes - address of the storage.
+2. `QUANTITY` - integer of the position in the storage.
+3. `QUANTITY|TAG` - integer block number, or the string `"latest"`, `"earliest"` or `"pending"`, see the [default block parameter](#the-default-block-parameter).
+
+```js
+"params": [
+    "0xe32Be8f73f0093dbef8b01705553ff299D609BF3",
+    "0x0",
+    "latest"
+]
+```
+
+##### Returns
+
+`DATA` - the value at this storage position.
+
+##### Example
+
+```js
+// Request
+curl --location --request POST 'https://rpc.kardiachain.io/' \
+--header "Content-Type: application/json" \
+--data-raw '{
+    "jsonrpc": "2.0",
+    "method": "eth_getStorageAt",
+    "params": [
+        "0xe32Be8f73f0093dbef8b01705553ff299D609BF3",
+        "0x0",
+        "latest"
+    ],
+    "id": 1
+}'
+
+// Result
+{
+    "jsonrpc":"2.0",
+    "id":1,
+    "result": "0x00000000000000000000000000000000000000000000000000000000000003d2"
 }
 ```
 
