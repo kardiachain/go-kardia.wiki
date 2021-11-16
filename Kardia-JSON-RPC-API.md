@@ -44,6 +44,8 @@ The examples also do not include the URL/IP & port combination which must be the
 
 ## JSON-RPC methods
 
+The complete Postman collection with examples can be found [here](https://documenter.getpostman.com/view/8826990/TVRhcpMT).
+
 * [node_nodeInfo](#node_nodeInfo)
 * [node_peers](#node_peers)
 * [node_datadir](#node_datadir)
