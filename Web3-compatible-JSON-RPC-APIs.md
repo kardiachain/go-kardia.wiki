@@ -51,6 +51,8 @@ The examples also do not include the URL/IP & port combination which must be the
 
 ## Web3-compatible JSON-RPC methods
 
+The complete Postman collection with examples can be found [here](https://documenter.getpostman.com/view/8826990/TVRhcpMT#a3a3a361-f92d-4747-9bb6-a06d0399e1fa).
+
 - [web3_clientVersion (also available as eth_clientVersion)](#web3_clientVersion)
 - [web3_sha3 (also available as eth_sha3)](#web3_sha3)
 - [net_version](#net_version)
